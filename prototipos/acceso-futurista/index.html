@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Su Corazón acceso futurista</title>
+<meta name="claude:search" content="Prototipo de portada y acceso para una plataforma de citas con estética futurista oscura, neón cian y violeta y paneles de cristal. Permite registrarse solo con el correo, iniciar sesión, entrar con Facebook, Apple o el teléfono con código SMS y cambiar la contraseña temporal. Toda la lógica está simulada en el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* =========================================================================
+   SU CORAZÓN · Portada + acceso (prototipo)
+   Estética: negro profundo, gris espacial, neón cian y violeta, cristal.
+   Mobile-first: todo se diseña para 360px y se amplía con media queries.
+   ========================================================================= */
+:root{
+  color-scheme:dark;
+  --bg:#05060a;          /* negro profundo */
+  --space:#11141c;       /* gris espacial */
+  --space2:#1a1f2b;
+  --ink:#e9eef7;
+  --mute:#93a0b8;
+  --cyan:#22e6ff;
+  --violet:#a855ff;
+  --pink:#ff3d8b;        /* corazón */
+  --ok:#3dffa8;
+  --bad:#ff5a7a;
+  --glass:rgba(22,27,40,.55);
+  --line:rgba(140,170,255,.16);
+  --r:18px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+  padding-left:env(safe-area-inset-left,0);padding-right:env(safe-area-inset-right,0)}
+h1,h2,h3,.brand{font-family:"Chakra Petch",Inter,sans-serif;letter-spacing:.01em}
+a{color:var(--cyan)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* ---------- Fondo: rejilla y halos de neón (estáticos, sin filtros animados) ---------- */
+.sky{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(60vmax 40vmax at 85% -5%,rgba(168,85,255,.32),transparent 60%),
+    radial-gradient(50vmax 35vmax at -10% 35%,rgba(34,230,255,.20),transparent 60%),
+    radial-gradient(40vmax 30vmax at 60% 110%,rgba(255,61,139,.14),transparent 60%),
+    var(--bg)}
+.sky::after{content:"";position:absolute;inset:auto 0 0 0;height:55vh;
+  background:
+    linear-gradient(transparent,var(--bg) 92%),
+    repeating-linear-gradient(90deg,rgba(34,230,255,.09) 0 1px,transparent 1px 64px),
+    repeating-linear-gradient(0deg,rgba(168,85,255,.09) 0 1px,transparent 1px 64px);
+  transform:perspective(500px) rotateX(58deg);transform-origin:bottom}
+
+/* ---------- Cabecera ---------- */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
+  padding:12px max(16px,4vw);padding-top:max(12px,env(safe-area-inset-top));
+  background:rgba(5,6,10,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;text-decoration:none;color:var(--ink)}
+.brand b{color:var(--cyan);font-weight:700}
+.brand svg{width:36px;height:36px}
+header nav{display:none;gap:22px;margin-left:24px}
+header nav a{color:var(--mute);text-decoration:none;font-size:15px}
+header nav a:hover{color:var(--ink)}
+.hbtn{margin-left:auto;display:flex;gap:8px}
+
+/* ---------- Botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:14px;
+  border:1px solid var(--line);background:var(--glass);cursor:pointer;font-weight:600;text-decoration:none;
+  transition:transform .15s,border-color .2s,box-shadow .2s,background .2s}
+.btn:hover{border-color:rgba(34,230,255,.55);box-shadow:0 0 0 1px rgba(34,230,255,.25),0 0 24px rgba(34,230,255,.18)}
+.btn:active{transform:scale(.98)}
+.btn.main{border:0;color:#04050a;background:linear-gradient(100deg,var(--cyan),var(--violet));
+  box-shadow:0 8px 30px rgba(168,85,255,.35)}
+.btn.main:hover{box-shadow:0 8px 36px rgba(34,230,255,.45)}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn svg{width:20px;height:20px;flex:none}
+
+/* ---------- Portada ---------- */
+.hero{display:grid;gap:32px;padding:36px max(16px,5vw) 56px;max-width:1240px;margin:0 auto;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;font-size:14px;color:var(--cyan);
+  border:1px solid rgba(34,230,255,.35);background:rgba(34,230,255,.07)}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.hero h1{font-size:clamp(34px,7vw,56px);line-height:1.05;margin:18px 0 14px;font-weight:700}
+.hero p.lead{color:var(--mute);font-size:17px;max-width:34em;margin:0 0 24px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.stats{display:flex;flex-wrap:wrap;gap:24px;margin-top:28px;color:var(--mute);font-size:14px}
+.stats b{display:block;color:var(--ink);font:600 22px "Chakra Petch",sans-serif}
+.heartbig{width:min(160px,40vw);margin-bottom:6px}
+
+/* ---------- Panel de acceso (cristal) ---------- */
+.panel{position:relative;border-radius:24px;padding:22px;background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.panel::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,rgba(34,230,255,.7),transparent 35%,transparent 65%,rgba(168,85,255,.7));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.demo{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:14px}
+.demo span{padding:2px 8px;border-radius:6px;background:rgba(168,85,255,.18);color:#d9b8ff;font-weight:600}
+
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line);margin-bottom:20px}
+.tabs button{min-height:44px;border:0;border-radius:10px;background:none;cursor:pointer;color:var(--mute);font-size:14px;font-weight:600;padding:0 4px}
+.tabs button[aria-selected=true]{color:var(--ink);background:linear-gradient(100deg,rgba(34,230,255,.18),rgba(168,85,255,.22));box-shadow:inset 0 0 0 1px rgba(34,230,255,.35)}
+.tabs button:disabled{opacity:.35;cursor:not-allowed}
+
+.view{display:none;animation:in .35s ease}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view h2{font-size:24px;margin:0 0 4px}
+.view .sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
+label small{color:#6f7b93}
+.field{position:relative}
+input,select{width:100%;min-height:50px;padding:12px 14px;font-size:16px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(4,6,12,.6);transition:border-color .2s,box-shadow .2s}
+input::placeholder{color:#5d6880}
+input:focus,select:focus{outline:0;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,230,255,.18)}
+input.bad{border-color:var(--bad);box-shadow:0 0 0 3px rgba(255,90,122,.15)}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;cursor:pointer;color:var(--mute)}
+.eye svg{width:20px;height:20px}
+.row{display:flex;gap:8px}
+.row select{flex:0 0 112px}
+.actions{margin-top:18px;display:grid;gap:10px}
+.link{background:none;border:0;color:var(--cyan);cursor:pointer;padding:10px 0;font-size:15px;min-height:44px}
+
+.or{display:flex;align-items:center;gap:12px;color:#6f7b93;font-size:13px;margin:20px 0 12px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.social{display:grid;gap:10px}
+.btn.fb{background:rgba(24,119,242,.14);border-color:rgba(24,119,242,.45)}
+.btn.fb svg{color:#4b9bff}
+.btn.ap{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.25)}
+.btn.ph{background:rgba(34,230,255,.08);border-color:rgba(34,230,255,.4)}
+
+/* Mensajes */
+.note{display:none;margin-top:16px;padding:14px;border-radius:14px;border:1px solid rgba(61,255,168,.4);background:rgba(61,255,168,.07);font-size:15px}
+.note.on{display:block;animation:in .35s ease}
+.note b{color:var(--ok)}
+.inbox{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed rgba(168,85,255,.5);background:rgba(168,85,255,.08);font-size:14px;color:#d9c4ff}
+.inbox code{font:600 18px "Chakra Petch",monospace;color:var(--ink);letter-spacing:.12em;user-select:all}
+
+/* Código SMS */
+.otp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.otp input{text-align:center;font:600 22px "Chakra Petch",sans-serif;padding:0;min-height:56px}
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.steps i.on{background:linear-gradient(90deg,var(--cyan),var(--violet))}
+
+/* Fuerza de contraseña */
+.meter{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;width:0;transition:width .3s,background .3s}
+.rules{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.rules li::before{content:"○ ";color:#5d6880}
+.rules li.ok{color:var(--ink)}
+.rules li.ok::before{content:"● ";color:var(--ok)}
+
+/* Sesión iniciada */
+.who{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);margin-bottom:14px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 18px "Chakra Petch";color:#04050a;background:linear-gradient(135deg,var(--cyan),var(--violet));flex:none}
+.who small{display:block;color:var(--mute);font-size:13px}
+.warn{padding:12px;border-radius:12px;border:1px solid rgba(255,61,139,.45);background:rgba(255,61,139,.08);font-size:14px;margin-bottom:6px}
+
+/* Modal OAuth */
+dialog{border:0;padding:0;background:none;color:var(--ink);max-width:min(420px,calc(100% - 32px));width:100%}
+dialog::backdrop{background:rgba(2,3,8,.7);backdrop-filter:blur(6px)}
+dialog .panel{padding:24px}
+.spin{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--cyan);animation:sp 1s linear infinite;margin:6px auto 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- Cómo funciona ---------- */
+.band{padding:56px max(16px,5vw)}
+.wrap{max-width:1240px;margin:0 auto}
+.band h2{font-size:clamp(28px,4.5vw,40px);line-height:1.1;margin:0 0 8px}
+.band p.sub{color:var(--mute);margin:0 0 28px}
+.how{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.how div{padding:18px;border-radius:var(--r);background:var(--space);border:1px solid var(--line);display:flex;gap:14px;align-items:flex-start}
+.how b{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:700 18px "Chakra Petch";color:var(--cyan);
+  background:rgba(34,230,255,.08);border:1px solid rgba(34,230,255,.35)}
+.how h3{margin:0 0 4px;font-size:18px}
+.how p{margin:0;color:var(--mute);font-size:15px}
+.safe{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:28px}
+.safe div{padding:18px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(160deg,rgba(168,85,255,.10),transparent 60%)}
+.safe h3{margin:0 0 4px;font-size:17px;color:#d9b8ff}
+.safe p{margin:0;color:var(--mute);font-size:15px}
+footer{padding:28px max(16px,5vw) max(28px,env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+footer a{color:var(--mute)}
+
+/* Avisos flotantes */
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:50;
+  padding:12px 18px;border-radius:14px;background:var(--space2);border:1px solid rgba(34,230,255,.4);box-shadow:0 10px 40px rgba(0,0,0,.6);
+  transition:transform .3s;max-width:calc(100% - 32px);font-size:15px}
+#toast.on{transform:translate(-50%,0)}
+
+/* Latido del logo */
+.beat{animation:beat 2.4s ease-in-out infinite;transform-origin:center}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.08)}24%{transform:scale(1)}36%{transform:scale(1.05)}}
+
+@media(min-width:720px){
+  .how{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:960px){
+  header nav{display:flex}
+  .hero{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;padding-top:64px;padding-bottom:80px}
+  .how{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .how div{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+
+<!-- Símbolo de la marca: corazón grande con un corazón pequeño centrado (versión neón) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22e6ff"/><stop offset="1" stop-color="#a855ff"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7ab0"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 64 60">
+      <path d="M32 56 C14 43 4 33 4 20 C4 11 11 4 19.5 4 C25 4 29.5 7 32 11.5 C34.5 7 39 4 44.5 4 C53 4 60 11 60 20 C60 33 50 43 32 56Z" fill="rgba(34,230,255,.08)" stroke="url(#g1)" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M32 40 C24.5 34.5 20 30 20 24.5 C20 20.6 23 17.6 26.6 17.6 C29 17.6 30.9 18.9 32 20.8 C33.1 18.9 35 17.6 37.4 17.6 C41 17.6 44 20.6 44 24.5 C44 30 39.5 34.5 32 40Z" fill="url(#g2)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <a class="brand" href="#inicio" aria-label="Su Corazón, inicio"><svg class="beat"><use href="#logo"/></svg>Su <b>Corazón</b></a>
+  <nav aria-label="Principal"><a href="#como">Cómo funciona</a><a href="#seguridad">Seguridad</a><a href="#acceso">Acceso</a></nav>
+  <div class="hbtn" id="hbtn">
+    <button class="btn sm" data-go="login">Entrar</button>
+    <button class="btn sm main" data-go="registro">Registrarse</button>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div>
+      <svg class="heartbig beat" aria-hidden="true"><use href="#logo"/></svg><br>
+      <span class="tag"><i></i>Solo mayores de 18 · perfiles verificables</span>
+      <h1>Las mejores historias comienzan con una conexión.</h1>
+      <p class="lead">Conoce personas, descubre nuevas conexiones y encuentra a alguien especial. Crea tu cuenta solo con tu correo, tu teléfono, Facebook o Apple.</p>
+      <div class="cta">
+        <button class="btn main" data-go="registro">Encontrar mi conexión</button>
+        <a class="btn" href="#como">Cómo funciona</a>
+      </div>
+      <div class="stats"><div><b>30 s</b>para crear tu cuenta</div><div><b>4 formas</b>de entrar</div><div><b>0 €</b>para empezar</div></div>
+    </div>
+
+    <!-- ===================== PANEL DE ACCESO ===================== -->
+    <div class="panel" id="acceso" aria-label="Acceso a Su Corazón">
+      <div class="demo"><span>Demo</span>Todo se simula en tu navegador: no se envían correos ni SMS reales.</div>
+
+      <div class="tabs" role="tablist" aria-label="Opciones de acceso">
+        <button role="tab" id="t-login" data-go="login" aria-selected="false">Entrar</button>
+        <button role="tab" id="t-registro" data-go="registro" aria-selected="true">Registro</button>
+        <button role="tab" id="t-telefono" data-go="telefono" aria-selected="false">Teléfono</button>
+        <button role="tab" id="t-clave" data-go="clave" aria-selected="false" disabled title="Inicia sesión primero">Contraseña</button>
+      </div>
+
+      <!-- ---------- REGISTRO (solo correo + alias opcional) ---------- -->
+      <form class="view on" id="v-registro" novalidate>
+        <h2>Crea tu cuenta</h2>
+        <p class="sub">Solo necesitas tu correo. Te enviaremos una contraseña temporal.</p>
+        <label for="r-email">Correo electrónico</label>
+        <input id="r-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required>
+        <div class="err" id="r-email-err"></div>
+        <label for="r-alias">Nombre o alias <small>(opcional)</small></label>
+        <input id="r-alias" name="alias" type="text" autocomplete="nickname" maxlength="30" placeholder="Cómo quieres que te llamen">
+        <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);margin-top:16px">
+          <input id="r-edad" type="checkbox" style="width:22px;min-height:22px;margin:2px 0 0;flex:none;accent-color:#22e6ff">
+          <span>Tengo 18 años o más y acepto los términos y la política de privacidad.</span>
+        </label>
+        <div class="err" id="r-edad-err"></div>
+        <div class="actions"><button class="btn main full" type="submit" id="r-send">Crear cuenta</button></div>
+
+        <div class="note" id="r-ok" role="status">
+          <b>¡Revisa tu correo!</b> Hemos enviado una <b>contraseña temporal</b> a <strong id="r-to"></strong> para activar tu cuenta. Caduca en 15 minutos.
+          <div class="inbox">Bandeja simulada (solo en la demo): tu contraseña temporal es <code id="r-temp"></code></div>
+          <div class="actions"><button class="btn full" type="button" data-go="login">Ir a iniciar sesión</button></div>
+        </div>
+
+        <div class="or">o regístrate con</div>
+        <div class="social">
+          <button class="btn fb" type="button" data-oauth="facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Continuar con Facebook</button>
+          <button class="btn ap" type="button" data-oauth="apple"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.5-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>Continuar con Apple (iCloud)</button>
+          <button class="btn ph" type="button" data-go="telefono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Continuar con mi teléfono</button>
+        </div>
+      </form>
+
+      <!-- ---------- INICIAR SESIÓN ---------- -->
+      <form class="view" id="v-login" novalidate>
+        <h2>Bienvenido de nuevo</h2>
+        <p class="sub">Entra con tu correo y tu contraseña (o la temporal que te enviamos).</p>
+        <label for="l-email">Correo electrónico</label>
+        <input id="l-email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="tu@correo.com">
+        <div class="err" id="l-email-err"></div>
+        <label for="l-pass">Contraseña</label>
+        <div class="field"><input id="l-pass" type="password" autocomplete="current-password" placeholder="••••••••"><button class="eye" type="button" data-eye="l-pass" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="err" id="l-pass-err"></div>
+        <div class="actions">
+          <button class="btn main full" type="submit">Entrar</button>
+          <button class="link" type="button" id="l-forgot">¿Olvidaste tu contraseña? Te enviamos una nueva temporal</button>
+        </div>
+        <div class="note" id="l-forgot-ok" role="status">Si existe una cuenta con ese correo, te hemos enviado una nueva contraseña temporal.
+          <div class="inbox" id="l-forgot-inbox"></div></div>
+        <div class="or">o entra con</div>
+        <div class="social">
+          <button class="btn fb" type="button" data-oauth="facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Facebook</button>
+          <button class="btn ap" type="button" data-oauth="apple"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.5-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>Apple (iCloud)</button>
+          <button class="btn ph" type="button" data-go="telefono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Teléfono</button>
+        </div>
+      </form>
+
+      <!-- ---------- TELÉFONO + CÓDIGO SMS ---------- -->
+      <form class="view" id="v-telefono" novalidate>
+        <div class="steps"><i class="on" id="p-s1"></i><i id="p-s2"></i></div>
+        <div id="p-paso1">
+          <h2>Entra con tu teléfono</h2>
+          <p class="sub">Te enviaremos un código de 6 cifras por SMS.</p>
+          <label for="p-num">Número de móvil</label>
+          <div class="row">
+            <select id="p-pais" aria-label="Prefijo del país">
+              <option value="+34">ES +34</option><option value="+52">MX +52</option><option value="+57">CO +57</option>
+              <option value="+54">AR +54</option><option value="+56">CL +56</option><option value="+51">PE +51</option>
+              <option value="+1">US +1</option>
+            </select>
+            <input id="p-num" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="612 345 678">
+          </div>
+          <div class="err" id="p-num-err"></div>
+          <div class="actions"><button class="btn main full" type="submit" id="p-send">Enviar código</button></div>
+        </div>
+        <div id="p-paso2" hidden>
+          <h2>Escribe el código</h2>
+          <p class="sub">Enviado a <strong id="p-to"></strong>. <button class="link" type="button" id="p-change" style="padding:0;min-height:0">Cambiar número</button></p>
+          <div class="otp" id="p-otp" aria-label="Código de 6 cifras">
+            <input inputmode="numeric" autocomplete="one-time-code" aria-label="Cifra 1"><input inputmode="numeric" aria-label="Cifra 2"><input inputmode="numeric" aria-label="Cifra 3"><input inputmode="numeric" aria-label="Cifra 4"><input inputmode="numeric" aria-label="Cifra 5"><input inputmode="numeric" aria-label="Cifra 6">
+          </div>
+          <div class="err" id="p-otp-err"></div>
+          <div class="inbox">SMS simulado (solo en la demo): tu código es <code id="p-demo"></code></div>
+          <div class="actions">
+            <button class="btn main full" type="submit">Verificar y entrar</button>
+            <button class="link" type="button" id="p-resend" disabled>Reenviar código</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- ---------- CAMBIAR CONTRASEÑA (tras iniciar sesión) ---------- -->
+      <form class="view" id="v-clave" novalidate>
+        <div class="who"><div class="av" id="c-av">?</div><div><strong id="c-name"></strong><small id="c-via"></small></div>
+          <button class="btn sm" type="button" id="c-out" style="margin-left:auto">Salir</button></div>
+        <div class="warn" id="c-warn">Estás usando una <b>contraseña temporal</b>. Crea la tuya para proteger tu cuenta.</div>
+        <h2>Editar contraseña</h2>
+        <p class="sub" id="c-sub">Elige una contraseña que no uses en otras webs.</p>
+        <div id="c-cur-box">
+          <label for="c-cur">Contraseña actual o temporal</label>
+          <div class="field"><input id="c-cur" type="password" autocomplete="current-password"><button class="eye" type="button" data-eye="c-cur" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          <div class="err" id="c-cur-err"></div>
+        </div>
+        <label for="c-new">Nueva contraseña</label>
+        <div class="field"><input id="c-new" type="password" autocomplete="new-password"><button class="eye" type="button" data-eye="c-new" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="meter"><i id="c-meter"></i></div>
+        <ul class="rules" id="c-rules">
+          <li data-r="len">Al menos 8 caracteres</li><li data-r="case">Mayúsculas y minúsculas</li>
+          <li data-r="num">Al menos un número</li><li data-r="sym">Un símbolo (recomendado)</li>
+        </ul>
+        <label for="c-rep">Repite la nueva contraseña</label>
+        <input id="c-rep" type="password" autocomplete="new-password">
+        <div class="err" id="c-err"></div>
+        <div class="actions"><button class="btn main full" type="submit">Guardar contraseña</button></div>
+        <div class="note" id="c-ok" role="status"><b>Contraseña actualizada.</b> La temporal ya no sirve.</div>
+      </form>
+    </div>
+  </section>
+
+  <section class="band" id="como">
+    <div class="wrap">
+      <h2>Cómo funciona</h2>
+      <p class="sub">De tu correo a tu primera conversación en cinco pasos.</p>
+      <div class="how">
+        <div><b>1</b><span><h3>Crea tu cuenta</h3><p>Con tu correo, teléfono, Facebook o Apple.</p></span></div>
+        <div><b>2</b><span><h3>Completa tu perfil</h3><p>Fotos, aficiones y qué buscas.</p></span></div>
+        <div><b>3</b><span><h3>Descubre personas</h3><p>Filtra por ciudad, edad e intereses.</p></span></div>
+        <div><b>4</b><span><h3>Haz conexión</h3><p>Si os gustáis los dos, se abre el chat.</p></span></div>
+        <div><b>5</b><span><h3>Conoce a alguien</h3><p>Habla, juega y queda cuando quieras.</p></span></div>
+      </div>
+      <div class="safe" id="seguridad">
+        <div><h3>Contraseña temporal que caduca</h3><p>Sirve una sola vez y te pedimos que la cambies al entrar.</p></div>
+        <div><h3>Código por SMS</h3><p>Verificamos que el número es tuyo antes de dejarte entrar.</p></div>
+        <div><h3>Sin publicar nada</h3><p>Facebook y Apple solo nos dicen tu nombre y correo; nunca publicamos en tu nombre.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>© Su Corazón · prototipo de diseño</span><a href="#seguridad">Privacidad</a><a href="#como">Ayuda</a></div></footer>
+
+<!-- Ventana de Facebook / Apple simulada -->
+<dialog id="oauth">
+  <div class="panel" style="text-align:center">
+    <div class="spin" id="o-spin"></div>
+    <h2 id="o-title" style="margin:0 0 6px">Conectando…</h2>
+    <p class="sub" id="o-text" style="margin:0 0 16px"></p>
+    <div class="actions" id="o-actions" hidden>
+      <button class="btn main full" type="button" id="o-yes">Permitir y continuar</button>
+      <button class="btn full" type="button" id="o-no">Cancelar</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* =========================================================================
+   LÓGICA DEL PROTOTIPO
+   Todo vive en memoria (se pierde al recargar). Busca "CONECTAR BACKEND"
+   para ver exactamente qué llamada real sustituye cada simulación.
+   Recomendación de seguridad: en lugar de enviar una contraseña por correo,
+   usa un código de un solo uso (Supabase: auth.signInWithOtp({ email })),
+   que funciona igual para la persona —"contraseña temporal"— pero caduca
+   solo y nunca se guarda en texto plano.
+   ========================================================================= */
+
+const $ = (id) => document.getElementById(id);
+const users = new Map();      // email -> { alias, pass, temp, expires }
+let session = null;           // { name, email, via, temp }
+let smsCode = null, smsTimer = null, phoneFull = "";
+
+/* ---------- Utilidades ---------- */
+const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const randomPass = () => {
+  // Contraseña temporal legible: 3 bloques, sin caracteres confusos (0/O, 1/l)
+  const c = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+  const a = crypto.getRandomValues(new Uint32Array(12));
+  return [0, 4, 8].map(i => Array.from(a.slice(i, i + 4), n => c[n % c.length]).join("")).join("-");
+};
+const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 3200); };
+const setErr = (input, msg) => { const e = $(input.id + "-err"); if (e) e.textContent = msg || ""; input.classList.toggle("bad", !!msg); return !msg; };
+const busy = (btn, on, txt) => { btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = txt; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; };
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+/* ---------- Pestañas ---------- */
+function go(view) {
+  if (view === "clave" && !session) view = "login";
+  for (const v of ["login", "registro", "telefono", "clave"]) {
+    $("v-" + v).classList.toggle("on", v === view);
+    $("t-" + v).setAttribute("aria-selected", v === view);
+  }
+  try { history.replaceState(null, "", "#acceso"); } catch {}
+  $("acceso").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) { e.preventDefault(); go(b.dataset.go); } });
+
+/* Mostrar / ocultar contraseña */
+document.querySelectorAll("[data-eye]").forEach(b => b.addEventListener("click", () => {
+  const i = $(b.dataset.eye); i.type = i.type === "password" ? "text" : "password";
+  b.setAttribute("aria-label", i.type === "password" ? "Mostrar contraseña" : "Ocultar contraseña");
+}));
+
+/* ---------- 1) REGISTRO: solo correo + alias opcional ---------- */
+$("v-registro").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const em = $("r-email"), al = $("r-alias"), ad = $("r-edad");
+  const email = em.value.trim().toLowerCase();
+  let ok = setErr(em, emailOk(email) ? "" : "Escribe un correo válido, por ejemplo nombre@gmail.com");
+  $("r-edad-err").textContent = ad.checked ? "" : "Debes confirmar que tienes 18 años o más.";
+  if (!ok || !ad.checked) return;
+
+  const btn = $("r-send"); busy(btn, true, "Enviando…");
+  const temp = randomPass();
+  /* CONECTAR BACKEND (registro por correo)
+     Opción recomendada con Supabase (código de un solo uso, no hace falta guardar contraseñas):
+       await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { display_name: alias } } });
+     Opción literal "contraseña temporal" (en tu servidor, nunca en el navegador):
+       POST /api/registro { email, alias } → crea el usuario con supabase.auth.admin.createUser({ email, password: temp }),
+       marca must_change_password = true y envía el correo con tu proveedor (Resend, SendGrid…).
+     La respuesta debe ser la MISMA exista o no el correo, para no revelar qué cuentas existen. */
+  await wait(900);
+  users.set(email, { alias: al.value.trim() || email.split("@")[0], pass: null, temp, expires: Date.now() + 15 * 60e3 });
+  busy(btn, false);
+
+  $("r-to").textContent = email; $("r-temp").textContent = temp;
+  $("r-ok").classList.add("on");
+  $("l-email").value = email;
+  toast("Contraseña temporal enviada a " + email);
+});
+
+/* ---------- 2) INICIAR SESIÓN ---------- */
+$("v-login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const em = $("l-email"), pw = $("l-pass");
+  const email = em.value.trim().toLowerCase();
+  if (!setErr(em, emailOk(email) ? "" : "Escribe un correo válido")) return;
+  if (!setErr(pw, pw.value ? "" : "Escribe tu contraseña")) return;
+  /* CONECTAR BACKEND (inicio de sesión)
+       const { error } = await supabase.auth.signInWithPassword({ email, password })
+     o, si usas código de un solo uso:
+       await supabase.auth.verifyOtp({ email, token: password, type: "email" })
+     Limita intentos en el servidor (p. ej. 5 fallos cada 15 min por correo e IP). */
+  await wait(600);
+  const u = users.get(email);
+  const isTemp = u && u.temp && pw.value === u.temp;
+  if (isTemp && Date.now() > u.expires) { setErr(pw, "La contraseña temporal ha caducado. Pide una nueva."); return; }
+  if (!u || !(isTemp || pw.value === u.pass)) { setErr(pw, "Correo o contraseña incorrectos."); return; }
+  pw.value = "";
+  startSession({ name: u.alias, email, via: "Correo electrónico", temp: isTemp });
+});
+
+$("l-forgot").addEventListener("click", async () => {
+  const em = $("l-email"); const email = em.value.trim().toLowerCase();
+  if (!setErr(em, emailOk(email) ? "" : "Escribe primero tu correo")) return;
+  /* CONECTAR BACKEND: supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
+     o supabase.auth.resetPasswordForEmail(email, { redirectTo: "https://tu-web/cambiar-clave" }) */
+  await wait(500);
+  const u = users.get(email);
+  let inbox = "Bandeja simulada: no hay ninguna cuenta con ese correo en esta demo.";
+  if (u) { u.temp = randomPass(); u.expires = Date.now() + 15 * 60e3; inbox = "Bandeja simulada (solo en la demo): nueva contraseña temporal <code></code>"; }
+  const box = $("l-forgot-inbox"); box.innerHTML = inbox; if (u) box.querySelector("code").textContent = u.temp;
+  $("l-forgot-ok").classList.add("on");
+});
+
+/* ---------- 3) FACEBOOK / APPLE (OAuth simulado) ---------- */
+const NAMES = { facebook: "Facebook", apple: "Apple (iCloud)" };
+let oauthProvider = null;
+document.querySelectorAll("[data-oauth]").forEach(b => b.addEventListener("click", async () => {
+  oauthProvider = b.dataset.oauth;
+  /* CONECTAR BACKEND (OAuth real). Con Supabase basta con:
+       await supabase.auth.signInWithOAuth({ provider: "facebook" | "apple", options: { redirectTo: "https://tu-web/auth/callback" } })
+     Antes hay que crear la app en developers.facebook.com y en developer.apple.com (Sign in with Apple)
+     y pegar sus credenciales en Supabase → Authentication → Providers. El navegador se va a la web del
+     proveedor y vuelve a /auth/callback con la sesión iniciada. */
+  const d = $("oauth");
+  $("o-title").textContent = "Conectando con " + NAMES[oauthProvider] + "…";
+  $("o-text").textContent = "Abriendo la ventana segura del proveedor.";
+  $("o-spin").hidden = false; $("o-actions").hidden = true;
+  d.showModal();
+  await wait(1100);
+  $("o-spin").hidden = true;
+  $("o-title").textContent = NAMES[oauthProvider];
+  $("o-text").textContent = "Su Corazón quiere acceder a tu nombre y correo. No publicará nada en tu nombre. (Simulado)";
+  $("o-actions").hidden = false; $("o-yes").focus();
+}));
+$("o-no").addEventListener("click", () => { $("oauth").close(); toast("Has cancelado el acceso."); });
+$("o-yes").addEventListener("click", () => {
+  $("oauth").close();
+  const demoName = oauthProvider === "facebook" ? "Alex (Facebook)" : "Sam (Apple)";
+  startSession({ name: demoName, email: oauthProvider + "@demo", via: NAMES[oauthProvider], temp: false, social: true });
+});
+
+/* ---------- 4) TELÉFONO + CÓDIGO SMS ---------- */
+const otpInputs = [...$("p-otp").querySelectorAll("input")];
+function phoneStep(n) {
+  $("p-paso1").hidden = n !== 1; $("p-paso2").hidden = n !== 2;
+  $("p-s2").classList.toggle("on", n === 2);
+  if (n === 2) otpInputs[0].focus();
+}
+function startResend() {
+  let s = 30; const b = $("p-resend"); b.disabled = true;
+  clearInterval(smsTimer);
+  const tick = () => { b.textContent = s > 0 ? `Reenviar código en ${s} s` : "Reenviar código"; if (s-- <= 0) { clearInterval(smsTimer); b.disabled = false; } };
+  tick(); smsTimer = setInterval(tick, 1000);
+}
+async function sendSms() {
+  /* CONECTAR BACKEND (SMS): supabase.auth.signInWithOtp({ phone: phoneFull })
+     Requiere un proveedor de SMS (Twilio, MessageBird, Vonage) configurado en
+     Supabase → Authentication → Providers → Phone. */
+  smsCode = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0");
+  $("p-demo").textContent = smsCode;
+  startResend();
+}
+$("v-telefono").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!$("p-paso1").hidden) {
+    const n = $("p-num"); const digits = n.value.replace(/\D/g, "");
+    if (!setErr(n, digits.length >= 7 && digits.length <= 12 ? "" : "Escribe un número de móvil válido (entre 7 y 12 cifras).")) return;
+    phoneFull = $("p-pais").value + digits;
+    const btn = $("p-send"); busy(btn, true, "Enviando…"); await wait(800); busy(btn, false);
+    $("p-to").textContent = $("p-pais").value + " " + n.value.trim();
+    otpInputs.forEach(i => i.value = ""); $("p-otp-err").textContent = "";
+    await sendSms(); phoneStep(2); toast("Código enviado por SMS");
+    return;
+  }
+  const code = otpInputs.map(i => i.value).join("");
+  /* CONECTAR BACKEND: await supabase.auth.verifyOtp({ phone: phoneFull, token: code, type: "sms" }) */
+  if (code.length < 6) { $("p-otp-err").textContent = "Escribe las 6 cifras."; return; }
+  await wait(500);
+  if (code !== smsCode) { $("p-otp-err").textContent = "Código incorrecto. Revísalo o pide otro."; otpInputs.forEach(i => i.classList.add("bad")); return; }
+  clearInterval(smsTimer);
+  startSession({ name: "Móvil " + phoneFull.slice(-4).padStart(phoneFull.length, "•").slice(-8), email: phoneFull, via: "Teléfono verificado", temp: false, social: true });
+  phoneStep(1); $("p-num").value = "";
+});
+otpInputs.forEach((inp, i) => {
+  inp.addEventListener("input", () => {
+    const v = inp.value.replace(/\D/g, "");
+    if (v.length > 1) { v.slice(0, 6).split("").forEach((d, k) => { if (otpInputs[k]) otpInputs[k].value = d; }); otpInputs[Math.min(v.length, 6) - 1].focus(); return; }
+    inp.value = v; otpInputs.forEach(x => x.classList.remove("bad")); $("p-otp-err").textContent = "";
+    if (v && otpInputs[i + 1]) otpInputs[i + 1].focus();
+  });
+  inp.addEventListener("keydown", (e) => { if (e.key === "Backspace" && !inp.value && otpInputs[i - 1]) otpInputs[i - 1].focus(); });
+  inp.addEventListener("paste", (e) => {
+    const v = (e.clipboardData?.getData("text") || "").replace(/\D/g, "").slice(0, 6);
+    if (v) { e.preventDefault(); v.split("").forEach((d, k) => otpInputs[k].value = d); otpInputs[Math.min(v.length, 6) - 1].focus(); }
+  });
+});
+$("p-change").addEventListener("click", () => { clearInterval(smsTimer); phoneStep(1); $("p-num").focus(); });
+$("p-resend").addEventListener("click", async () => { await sendSms(); toast("Nuevo código enviado"); });
+
+/* ---------- 5) SESIÓN + CAMBIAR CONTRASEÑA ---------- */
+function startSession(s) {
+  session = s;
+  $("t-clave").disabled = false; $("t-clave").removeAttribute("title");
+  $("c-av").textContent = (s.name[0] || "?").toUpperCase();
+  $("c-name").textContent = s.name; $("c-via").textContent = "Sesión iniciada con " + s.via;
+  $("c-warn").hidden = !s.temp;
+  // Con Facebook/Apple/teléfono no hay contraseña previa: se crea una nueva (opcional).
+  $("c-cur-box").hidden = !!s.social;
+  $("c-sub").textContent = s.social ? "Opcional: crea una contraseña para entrar también con tu correo." : "Elige una contraseña que no uses en otras webs.";
+  $("c-ok").classList.remove("on");
+  $("hbtn").innerHTML = '<button class="btn sm" data-go="clave">Mi cuenta</button>';
+  toast("¡Hola, " + s.name + "! Has entrado en Su Corazón.");
+  go("clave");
+  if (s.temp) $("c-cur").value = "";
+}
+function strength(p) {
+  const r = { len: p.length >= 8, case: /[a-z]/.test(p) && /[A-Z]/.test(p), num: /\d/.test(p), sym: /[^A-Za-z0-9]/.test(p) };
+  $("c-rules").querySelectorAll("li").forEach(li => li.classList.toggle("ok", r[li.dataset.r]));
+  const score = Object.values(r).filter(Boolean).length + (p.length >= 12 ? 1 : 0);
+  const m = $("c-meter"); m.style.width = (score / 5 * 100) + "%";
+  m.style.background = score <= 2 ? "var(--bad)" : score === 3 ? "#ffb13d" : "linear-gradient(90deg,var(--cyan),var(--ok))";
+  return r;
+}
+$("c-new").addEventListener("input", (e) => strength(e.target.value));
+$("v-clave").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const cur = $("c-cur"), nw = $("c-new").value, rep = $("c-rep").value, err = $("c-err");
+  err.textContent = "";
+  const u = users.get(session.email);
+  if (!session.social) {
+    const valid = u && (cur.value === u.pass || cur.value === u.temp);
+    if (!setErr(cur, valid ? "" : "La contraseña actual no es correcta.")) return;
+  }
+  const r = strength(nw);
+  if (!(r.len && r.case && r.num)) { err.textContent = "La nueva contraseña no cumple los requisitos."; return; }
+  if (nw !== rep) { err.textContent = "Las contraseñas no coinciden."; return; }
+  if (u && nw === u.temp) { err.textContent = "No puede ser igual que la temporal."; return; }
+  /* CONECTAR BACKEND: await supabase.auth.updateUser({ password: nw })
+     y en tu tabla de perfiles: must_change_password = false */
+  await wait(600);
+  if (u) { u.pass = nw; u.temp = null; }
+  else users.set(session.email, { alias: session.name, pass: nw, temp: null, expires: 0 });
+  session.temp = false;
+  ["c-cur", "c-new", "c-rep"].forEach(id => $(id).value = ""); strength("");
+  $("c-warn").hidden = true; $("c-ok").classList.add("on"); toast("Contraseña guardada");
+});
+$("c-out").addEventListener("click", () => {
+  /* CONECTAR BACKEND: await supabase.auth.signOut() */
+  session = null;
+  $("t-clave").disabled = true; $("t-clave").title = "Inicia sesión primero";
+  $("hbtn").innerHTML = '<button class="btn sm" data-go="login">Entrar</button><button class="btn sm main" data-go="registro">Registrarse</button>';
+  toast("Has cerrado sesión"); go("login");
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#r-email,#r-alias,#l-email,#p-num,#p-pais').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
