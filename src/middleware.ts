@@ -4,6 +4,17 @@ import { NextResponse, type NextRequest } from "next/server";
 const PRIVATE = ["/inicio", "/cerca", "/rositas", "/juegos", "/voz", "/preguntas", "/quieren-conocerte", "/comunidad", "/ayuda", "/descubrir", "/conexiones", "/chat", "/notificaciones", "/perfil", "/ajustes", "/bienvenida", "/verificacion", "/u/", "/admin", "/suscripcion"];
 
 export async function middleware(request: NextRequest) {
+  try {
+    return await guard(request);
+  } catch (e) {
+    // Si falta o es incorrecta la configuración de Supabase, no tumbamos toda la web:
+    // las páginas públicas siguen funcionando y el error queda en los logs.
+    console.error("middleware: revisa NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY —", (e as Error).message);
+    return NextResponse.next({ request });
+  }
+}
+
+async function guard(request: NextRequest) {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {
