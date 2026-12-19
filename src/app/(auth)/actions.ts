@@ -59,7 +59,11 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
     if (/18/.test(error.message) || /Database error/i.test(error.message)) return { error: "No hemos podido crear la cuenta. Revisa los datos (la plataforma es solo para mayores de 18)." };
     if (/rate limit/i.test(error.message)) return { error: "Demasiados intentos. Espera unos minutos." };
     if (/password/i.test(error.message)) return { error: "La contraseña no cumple los requisitos de seguridad." };
-    return { error: "No hemos podido crear la cuenta. Inténtalo de nuevo." };
+    if (/not authorized|email_address_not_authorized/i.test(error.message + (error.code ?? ""))) return { error: "Ahora mismo no podemos enviar el correo de confirmación a esta dirección. Inténtalo más tarde." };
+    if (/sending|smtp/i.test(error.message)) return { error: "No hemos podido enviar el correo de confirmación. Inténtalo más tarde." };
+    if (/invalid/i.test(error.message)) return { error: "Ese correo no parece válido. Revísalo." };
+    console.error("signUp:", error.code, error.message);
+    return { error: `No hemos podido crear la cuenta. Inténtalo de nuevo. (${error.code ?? "error"})` };
   }
   // Mismo mensaje exista o no el correo, para no revelar qué cuentas existen.
   redirect(`/registro/revisa-tu-correo?email=${encodeURIComponent(d.email)}`);

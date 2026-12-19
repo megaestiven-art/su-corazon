@@ -13,6 +13,16 @@ const MAX_PER_IP = 20;
 
 /** Devuelve minutos de espera si se superan los intentos fallidos recientes; null si puede intentarlo. */
 export async function loginBlockedFor(email: string, ip: string): Promise<number | null> {
+  try {
+    return await checkBlocked(email, ip);
+  } catch (e) {
+    // Sin clave de servidor no podemos contar intentos: dejamos entrar en vez de romper el inicio de sesión.
+    console.error("rate-limit:", (e as Error).message);
+    return null;
+  }
+}
+
+async function checkBlocked(email: string, ip: string): Promise<number | null> {
   const db = createAdminClient();
   const since = new Date(Date.now() - WINDOW_MIN * 60_000).toISOString();
   const [{ count: byEmail }, { count: byIp }] = await Promise.all([
@@ -24,5 +34,9 @@ export async function loginBlockedFor(email: string, ip: string): Promise<number
 }
 
 export async function recordLogin(email: string, ip: string, success: boolean) {
-  await createAdminClient().from("login_attempts").insert({ email, ip, success });
+  try {
+    await createAdminClient().from("login_attempts").insert({ email, ip, success });
+  } catch (e) {
+    console.error("rate-limit:", (e as Error).message);
+  }
 }
