@@ -35,7 +35,7 @@ export function Onboarding({ me, name }: { me: string; name: string }) {
       <form action={action} className="card space-y-4 p-6">
         <h2 className="font-semibold">2. Preséntate</h2>
         {state?.error && <Alert>{state.error}</Alert>}
-        <div><label className="label" htmlFor="bio">Sobre mí</label><textarea id="bio" name="bio" className="input min-h-28" maxLength={600} placeholder="¿Qué te hace feliz un domingo?" /></div>
+        <div><label className="label" htmlFor="bio">Sobre mí</label><textarea id="bio" name="bio" className="input min-h-28" maxLength={500} placeholder="¿Qué te hace feliz un domingo?" /></div>
         <div><label className="label" htmlFor="interests">Intereses <span className="font-normal text-ink/40">(separados por comas)</span></label><input id="interests" name="interests" className="input" placeholder="Viajar, cocina, senderismo" /></div>
         <Submit>{count ? "Empezar a descubrir" : "Guardar (añade una foto para aparecer)"}</Submit>
       </form>

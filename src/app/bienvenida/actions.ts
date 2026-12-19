@@ -11,7 +11,7 @@ export async function saveIntro(_: unknown, fd: FormData) {
   const supabase = await createClient();
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) redirect("/login");
-  const bio = String(fd.get("bio") ?? "").slice(0, 600);
+  const bio = String(fd.get("bio") ?? "").slice(0, 500);
   const { error } = await supabase.from("profiles").update({ bio, interests: list(fd.get("interests")) }).eq("id", u.user.id);
   if (error) return { error: "No se pudo guardar" };
   // sin foto todavía: deja pasar a la app (aparecerá un aviso hasta que suba una)
