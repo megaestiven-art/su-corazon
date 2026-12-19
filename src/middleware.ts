@@ -36,7 +36,8 @@ async function guard(request: NextRequest) {
     url.search = `?next=${encodeURIComponent(path)}`;
     return NextResponse.redirect(url);
   }
-  if (data.user && (path === "/login" || path === "/registro")) {
+  // con la sesión iniciada se entra directo a la app (también al abrir la app instalada, que empieza en "/")
+  if (data.user && (path === "/" || path === "/login" || path === "/registro")) {
     const url = request.nextUrl.clone();
     url.pathname = "/inicio";
     url.search = "";
