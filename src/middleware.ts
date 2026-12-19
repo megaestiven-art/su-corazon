@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/lib/supabase/env";
 import { NextResponse, type NextRequest } from "next/server";
 
 const PRIVATE = ["/inicio", "/cerca", "/rositas", "/juegos", "/voz", "/preguntas", "/quieren-conocerte", "/comunidad", "/ayuda", "/descubrir", "/conexiones", "/chat", "/notificaciones", "/perfil", "/ajustes", "/bienvenida", "/verificacion", "/u/", "/admin", "/suscripcion"];
@@ -16,7 +17,7 @@ export async function middleware(request: NextRequest) {
 
 async function guard(request: NextRequest) {
   let response = NextResponse.next({ request });
-  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {
