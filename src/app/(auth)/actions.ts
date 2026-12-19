@@ -44,7 +44,7 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   const d = parsed.data;
   const city = cities.find((c) => c.name === d.city)!;
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data: created, error } = await supabase.auth.signUp({
     email: d.email.toLowerCase(),
     password: d.password,
     options: {
@@ -65,6 +65,8 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
     console.error("signUp:", error.code, error.message);
     return { error: `No hemos podido crear la cuenta. Inténtalo de nuevo. (${error.code ?? "error"})` };
   }
+  // Si la confirmación por correo está desactivada en Supabase, ya hay sesión: entra directamente.
+  if (created?.session) redirect("/bienvenida");
   // Mismo mensaje exista o no el correo, para no revelar qué cuentas existen.
   redirect(`/registro/revisa-tu-correo?email=${encodeURIComponent(d.email)}`);
 }
