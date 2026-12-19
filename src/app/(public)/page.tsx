@@ -36,6 +36,18 @@ function Step({ i, t, d }: { i: number; t: string; d: string }) {
 export default function Home() {
   return (
     <>
+      {/* PORTADA: póster con IA. Los botones dibujados en la imagen son enlaces reales superpuestos. */}
+      <section aria-label="Portada" className="relative px-3 pt-4 md:pt-10">
+        <div className="relative mx-auto w-full max-w-[420px] overflow-hidden rounded-[28px] border border-white/10 shadow-[0_0_60px_rgb(168_85_255/.25)]">
+          <Image src="/brand/portada.webp" alt="Su Corazón · Encuentra tu mitad: ilustración de una pareja con un corazón neón" width={756} height={1344} priority sizes="(max-width: 460px) 94vw, 420px" className="block h-auto w-full" />
+          {/* posiciones en % sobre la imagen original de 756 × 1344 */}
+          <Link href="/descubrir" aria-label="Descubrir mi mitad" className="absolute rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300" style={{ left: "20%", top: "83.3%", width: "60%", height: "6%" }} />
+          <Link href="/login" aria-label="Iniciar sesión" className="absolute rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300" style={{ left: "20%", top: "91.4%", width: "28.6%", height: "4.6%" }} />
+          <Link href="/registro" aria-label="Crear cuenta" className="absolute rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300" style={{ left: "51.4%", top: "91.4%", width: "28.6%", height: "4.6%" }} />
+        </div>
+        <p className="mt-2 text-center text-[11px] text-ink/40">Ilustración creada con IA</p>
+      </section>
+
       {/* HERO */}
       <section className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_80%_10%,rgb(168_85_255/.28)_0%,transparent_60%),radial-gradient(50%_50%_at_0%_100%,rgb(0_240_255/.16)_0%,transparent_60%)]" />
