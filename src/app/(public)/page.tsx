@@ -69,27 +69,8 @@ export default function Home() {
             </ul>
           </div>
 
-          <div className="relative mx-auto h-[420px] w-full max-w-md">
-            <div className="glow-ring absolute left-1/2 top-[52%] z-10 w-fit -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/60 p-3 shadow-xl ring-1 ring-cyan-300/40"><HeartLogo size={64} animated className="heart-glow" /></div>
-            {demo.slice(0, 2).map((p, i) => (
-              <figure
-                key={p.slug}
-                className="card absolute w-52 overflow-hidden pop-in"
-                style={{
-                  left: ["2%", "50%"][i], top: ["14%", "2%"][i],
-                  rotate: ["-7deg", "6deg"][i], animationDelay: `${i * 120}ms`, zIndex: 1,
-                }}
-              >
-                <div className="relative aspect-[4/5]">
-                  <Image src={`/demo/${p.slug}.svg`} alt={`Ilustración de perfil de demostración: ${p.name}`} fill className="object-cover" unoptimized />
-                  <span className="demo-badge absolute left-3 top-3">Demo</span>
-                </div>
-                <figcaption className="flex items-center justify-between p-3">
-                  <span><b>{p.name}</b>, {p.age}<br /><span className="text-xs text-ink/50">{p.city}</span></span>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-50"><HeartLogo size={18} /></span>
-                </figcaption>
-              </figure>
-            ))}
+          <div className="relative mx-auto w-full max-w-md">
+            <Image src="/brand/hero-parejas.jpg" alt="Ilustración de dos perfiles de demostración unidos por un corazón neón" width={1037} height={960} priority sizes="(max-width: 768px) 94vw, 448px" className="hero-float h-auto w-full" />
           </div>
         </div>
       </section>

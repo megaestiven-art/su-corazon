@@ -122,3 +122,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: env(safe
 .bg-emerald-50 { background-color: rgb(61 255 168 / .08); } .text-emerald-800, .text-emerald-700 { color: #7dffc4; } .border-emerald-200 { border-color: rgb(61 255 168 / .35); }
 .bg-amber-50 { background-color: rgb(255 177 61 / .08); } .text-amber-800, .text-amber-700 { color: #ffd08a; } .border-amber-200 { border-color: rgb(255 177 61 / .35); }
 .neon-title { background: linear-gradient(100deg, #ffffff 20%, #9ff8ff 60%, #d8b4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Movimiento suave de la ilustración de portada */
+.hero-float { animation: hero-float 6s ease-in-out infinite; will-change: transform; }
+@keyframes hero-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(.8deg); } }
+@media (prefers-reduced-motion: reduce) { .hero-float { animation: none; } }
