@@ -9,6 +9,7 @@ export type Profile = {
   relationship_goal: Goal; main_photo_path: string | null; photo_verified: boolean; phone_verified: boolean;
   is_suspended: boolean; suspended_reason: string | null; is_demo: boolean; show_profile_visits: boolean;
   hide_from_discovery: boolean; last_active_at: string; created_at: string;
+  zodiac_sign: string | null; has_kids: string | null; wants_kids: string | null;
 };
 
 export type DiscoverProfile = {

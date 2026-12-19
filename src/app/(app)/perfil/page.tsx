@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { ageFrom } from "@/config/site";
 import { ProfileEditor } from "./ProfileEditor";
-import { PhotoManager } from "@/components/app/PhotoManager";
+import { ProfileGallery } from "@/components/app/ProfileGallery";
 import { IconSettings, IconShield } from "@/components/app/Icons";
 import type { Profile } from "@/lib/types";
 
@@ -36,8 +36,8 @@ export default async function Page() {
       </section>
 
       <section className="card p-6">
-        <h2 className="mb-4 text-lg font-semibold">Fotos</h2>
-        <PhotoManager me={user.id} />
+        <h2 className="mb-4 text-lg font-semibold">Portada y galería</h2>
+        <ProfileGallery me={user.id} />
       </section>
 
       <ProfileEditor profile={p} />

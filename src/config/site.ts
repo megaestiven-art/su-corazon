@@ -113,3 +113,10 @@ export function ageFrom(birthdate: string) {
   if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--;
   return a;
 }
+
+export const zodiacSigns = {
+  aries: "Aries", tauro: "Tauro", geminis: "Géminis", cancer: "Cáncer", leo: "Leo", virgo: "Virgo",
+  libra: "Libra", escorpio: "Escorpio", sagitario: "Sagitario", capricornio: "Capricornio", acuario: "Acuario", piscis: "Piscis",
+} as const;
+export const hasKidsOptions = { no: "No tengo hijos", si: "Sí, tengo hijos", prefiero_no_decir: "Prefiero no decirlo" } as const;
+export const wantsKidsOptions = { si: "Sí, quiero", no: "No quiero", quizas: "Quizás / aún no lo sé", prefiero_no_decir: "Prefiero no decirlo" } as const;

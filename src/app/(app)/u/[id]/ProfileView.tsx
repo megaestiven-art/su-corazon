@@ -8,16 +8,18 @@ import { ReportDialog } from "@/components/app/ReportDialog";
 import { MatchModal } from "@/components/app/MatchModal";
 import { HeartLogo } from "@/components/HeartLogo";
 import { IconShield, IconStar, IconBack } from "@/components/app/Icons";
-import { genders, relationshipGoals } from "@/config/site";
+import { genders, relationshipGoals, zodiacSigns, hasKidsOptions, wantsKidsOptions } from "@/config/site";
 import type { Gender, Goal } from "@/lib/types";
 
 export type PublicProfile = {
   id: string; display_name: string; age: number; city: string; distance_km: number | null; gender: Gender | null; bio: string;
   hobbies: string[]; interests: string[]; music: string[]; activities: string[]; languages: string[]; relationship_goal: Goal;
   photo_verified: boolean; is_demo: boolean; liked: boolean; favorite: boolean; match: { match_id: string; conversation_id: string } | null; photos: string[];
+  zodiac_sign?: keyof typeof zodiacSigns | null; has_kids?: keyof typeof hasKidsOptions | null; wants_kids?: keyof typeof wantsKidsOptions | null;
+  photo_tags?: { path: string; no_filter: boolean; favorite: boolean }[]; cover?: string | null;
 };
 
-export function ProfileView({ me, p, photos }: { me: string; p: PublicProfile; photos: string[] }) {
+export function ProfileView({ me, p, photos, tags = [], cover = null }: { me: string; p: PublicProfile; photos: string[]; tags?: { noFilter: boolean; favorite: boolean }[]; cover?: string | null }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const { toast, refresh } = useAccount();
@@ -53,12 +55,21 @@ export function ProfileView({ me, p, photos }: { me: string; p: PublicProfile; p
   return (
     <div className="mx-auto max-w-4xl">
       <button onClick={() => router.back()} className="mb-3 flex items-center gap-1 text-sm text-ink/60"><IconBack size={18} />Volver</button>
+      {cover && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={cover} alt={`Portada de ${p.display_name}`} className="mb-4 aspect-[3/1] w-full rounded-2xl border border-white/10 object-cover" />
+      )}
       <div className="grid gap-6 md:grid-cols-[1fr_1.1fr]">
         <div>
           <div className="card relative aspect-[4/5] overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {photos[i] ? <img src={photos[i]} alt={`Foto ${i + 1} de ${p.display_name}`} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center bg-rose-50"><HeartLogo size={60} /></div>}
-            {photos.length > 1 && <div className="absolute inset-x-3 top-3 flex gap-1">{photos.map((_, k) => <button key={k} onClick={() => setI(k)} aria-label={`Foto ${k + 1}`} className={`h-1 flex-1 rounded-full ${k === i ? "bg-white" : "bg-white/45"}`} />)}</div>}
+            {(tags[i]?.noFilter || tags[i]?.favorite) && <div className="absolute right-3 top-6 flex flex-col items-end gap-1">
+              {tags[i]?.favorite && <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-black">★ SU FAVORITA</span>}
+              {tags[i]?.noFilter && <span className="rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-bold text-cyan">SIN FILTRO</span>}
+            </div>}
+            {photos.length > 12 && <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-semibold text-white">{i + 1}/{photos.length}</span>}
+            {photos.length > 1 && photos.length <= 12 && <div className="absolute inset-x-3 top-3 flex gap-1">{photos.map((_, k) => <button key={k} onClick={() => setI(k)} aria-label={`Foto ${k + 1}`} className={`h-1 flex-1 rounded-full ${k === i ? "bg-white" : "bg-white/45"}`} />)}</div>}
             {photos.length > 1 && <><button aria-label="Anterior" onClick={() => setI((i - 1 + photos.length) % photos.length)} className="absolute inset-y-0 left-0 w-1/3" /><button aria-label="Siguiente" onClick={() => setI((i + 1) % photos.length)} className="absolute inset-y-0 right-0 w-1/3" /></>}
             {p.is_demo && <span className="demo-badge absolute bottom-3 left-3">Perfil de demostración</span>}
           </div>
@@ -67,7 +78,12 @@ export function ProfileView({ me, p, photos }: { me: string; p: PublicProfile; p
           <div>
             <div className="flex flex-wrap items-center gap-2"><h1 className="font-display text-4xl">{p.display_name}, {p.age}</h1>{p.photo_verified && <span className="flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700"><IconShield size={14} />Verificado</span>}</div>
             <p className="mt-1 text-ink/60">{p.city}{p.distance_km != null && !own && ` · a unos ${p.distance_km} km`}{p.gender && ` · ${genders[p.gender]}`}</p>
-            <p className="mt-2 chip">Busca: {relationshipGoals[p.relationship_goal]}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <span className="chip">Busca: {relationshipGoals[p.relationship_goal]}</span>
+              {p.zodiac_sign && zodiacSigns[p.zodiac_sign] && <span className="chip">♈︎ {zodiacSigns[p.zodiac_sign]}</span>}
+              {p.has_kids && hasKidsOptions[p.has_kids] && <span className="chip">{hasKidsOptions[p.has_kids]}</span>}
+              {p.wants_kids && wantsKidsOptions[p.wants_kids] && <span className="chip">Hijos en el futuro: {wantsKidsOptions[p.wants_kids].replace(/^Sí, quiero$/, "sí").replace(/^No quiero$/, "no").toLowerCase()}</span>}
+            </div>
           </div>
           {p.bio && <p className="whitespace-pre-wrap leading-relaxed text-ink/80">{p.bio}</p>}
           {section("Intereses", p.interests)}

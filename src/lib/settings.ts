@@ -13,7 +13,7 @@ export async function getSettings(supabase: SupabaseClient) {
     vipDailyLikes: Number(map.vip_daily_likes ?? 1000),
     premiumBoosts: Number(map.premium_monthly_boosts ?? 1),
     vipBoosts: Number(map.vip_monthly_boosts ?? 5),
-    maxPhotos: Number(map.max_photos ?? 9),
+    maxPhotos: Number(map.max_photos ?? 30),
     photoModeration: String(map.photo_moderation ?? "post"),
     showDemo: Boolean(map.show_demo_profiles ?? true),
   };

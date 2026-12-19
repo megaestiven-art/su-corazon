@@ -56,9 +56,12 @@ export function AccountProvider({ me, initial, children }: { me: string; initial
       if (data.welcome > 0) celebrate(data.welcome + data.daily, "¡Bienvenida! Tu primer regalo de rositas");
       else if (data.daily > 0) celebrate(data.daily, "Gracias por volver hoy");
     });
+    // otras partes de la app avisan cuando el servidor ha sumado rositas (p. ej. fotos de la galería)
+    const onRoses = () => refresh();
+    window.addEventListener("rositas:changed", onRoses);
     const t1 = setInterval(refresh, 30_000);
     const t2 = setInterval(() => supabase.rpc("touch_activity"), 120_000);
-    return () => { supabase.removeChannel(ch); clearInterval(t1); clearInterval(t2); };
+    return () => { supabase.removeChannel(ch); clearInterval(t1); clearInterval(t2); window.removeEventListener("rositas:changed", onRoses); };
   }, [supabase, me, refresh, toast, celebrate]);
 
   return (

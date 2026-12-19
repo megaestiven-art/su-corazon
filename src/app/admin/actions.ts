@@ -109,7 +109,7 @@ export async function saveSettings(fd: FormData) {
     vip_daily_likes: int("vip_daily_likes", 1, 100000),
     premium_monthly_boosts: int("premium_monthly_boosts", 0, 100),
     vip_monthly_boosts: int("vip_monthly_boosts", 0, 100),
-    max_photos: int("max_photos", 1, 20),
+    max_photos: int("max_photos", 1, 30),
     photo_moderation: s(fd, "photo_moderation") === "pre" ? "pre" : "post",
     show_demo_profiles: s(fd, "show_demo_profiles") === "on",
     prices: { premium: { amount: euros("premium_price"), currency: "eur" }, vip: { amount: euros("vip_price"), currency: "eur" } },
