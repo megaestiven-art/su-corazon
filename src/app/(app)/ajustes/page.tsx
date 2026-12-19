@@ -42,7 +42,10 @@ export default async function Page() {
 
       <section className="card p-6">
         <h2 className="text-lg font-semibold">Sesión</h2>
-        <form action={signOut} className="mt-3"><button className="btn btn-dark">Cerrar sesión</button></form>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link href="/restablecer" className="btn btn-ghost">Editar contraseña</Link>
+          <form action={signOut}><button className="btn btn-dark">Cerrar sesión</button></form>
+        </div>
       </section>
       <DeleteAccount />
       <p className="pb-4 text-center text-xs text-ink/40"><Link href="/legal/privacidad" className="underline">Privacidad</Link> · <Link href="/legal/terminos" className="underline">Términos</Link> · <Link href="/legal/normas-comunidad" className="underline">Normas</Link> · <Link href="/contacto" className="underline">Contacto</Link></p>

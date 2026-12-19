@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
-import { RegisterForm } from "./RegisterForm";
-export const metadata: Metadata = { title: "Crear mi perfil" };
-export default function Page() { return <RegisterForm />; }
+import { AuthPanel } from "../AuthPanel";
+import { enabledProviders } from "@/lib/auth-providers";
+
+export const metadata: Metadata = { title: "Crear mi cuenta" };
+export default async function Page() { return <AuthPanel initial="registro" providers={await enabledProviders()} />; }

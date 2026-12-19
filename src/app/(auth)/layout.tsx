@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { HeartLogo } from "@/components/HeartLogo";
+import Image from "next/image";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-10">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_40%_at_50%_0%,#ffd6e0_0%,transparent_70%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[45vh] [background:linear-gradient(transparent,#07070f_92%),repeating-linear-gradient(90deg,rgb(0_240_255/.08)_0_1px,transparent_1px_64px),repeating-linear-gradient(0deg,rgb(168_85_255/.08)_0_1px,transparent_1px_64px)] [transform:perspective(500px)_rotateX(58deg)] [transform-origin:bottom]" />
       <Link href="/" className="relative mb-6 flex flex-col items-center gap-2" aria-label="Volver al inicio">
-        <span className="glow-ring"><HeartLogo size={64} animated className="heart-glow" /></span>
-        <span className="font-display text-2xl">Su <span className="text-rose-600">Corazón</span></span>
+        <Image src="/brand/corazon.webp" alt="" width={84} height={84} priority className="brand-heart" />
+        <span className="font-display text-2xl font-semibold">Su <span className="text-cyan">Corazón</span></span>
       </Link>
       <div className="relative w-full max-w-md fade-in">{children}</div>
     </div>

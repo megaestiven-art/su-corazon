@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/lib/supabase/env";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PRIVATE = ["/inicio", "/cerca", "/rositas", "/juegos", "/voz", "/preguntas", "/quieren-conocerte", "/comunidad", "/ayuda", "/descubrir", "/conexiones", "/chat", "/notificaciones", "/perfil", "/ajustes", "/bienvenida", "/verificacion", "/u/", "/admin", "/suscripcion"];
+const PRIVATE = ["/inicio", "/restablecer", "/cerca", "/rositas", "/juegos", "/voz", "/preguntas", "/quieren-conocerte", "/comunidad", "/ayuda", "/descubrir", "/conexiones", "/chat", "/notificaciones", "/perfil", "/ajustes", "/bienvenida", "/verificacion", "/u/", "/admin", "/suscripcion"];
 
 export async function middleware(request: NextRequest) {
   try {
@@ -46,5 +46,5 @@ async function guard(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon|brand/|icons/|manifest.webmanifest|robots.txt|sitemap.xml|demo/|api/stripe/webhook|api/rositas/video-callback).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon|brand/|icons/|manifest.webmanifest|manifest.json|sw.js|offline.html|robots.txt|sitemap.xml|demo/|api/stripe/webhook|api/rositas/video-callback).*)"],
 };

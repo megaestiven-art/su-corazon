@@ -121,3 +121,71 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/");
 }
+
+/* =====================================================================
+   ACCESO SIN CONTRASEÑA: código temporal por correo o por SMS
+   Supabase envía un código de un solo uso (la "contraseña temporal").
+   Caduca solo y no se guarda en ningún sitio en texto plano.
+   ===================================================================== */
+export type CodeState = { error?: string; ok?: string; step?: "code"; email?: string; phone?: string } | undefined;
+
+export async function requestEmailCode(_: CodeState, fd: FormData): Promise<CodeState> {
+  const mode = fd.get("mode") === "registro" ? "registro" : "login";
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const alias = String(fd.get("alias") ?? "").trim().slice(0, 40);
+  if (!z.email().safeParse(email).success) return { error: "Escribe un correo válido, por ejemplo nombre@gmail.com" };
+  if (mode === "registro" && fd.get("adult") !== "on") return { error: "Debes confirmar que tienes 18 años o más y aceptar los términos." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: {
+      shouldCreateUser: mode === "registro",
+      emailRedirectTo: `${await origin()}/auth/callback?next=/inicio`,
+      data: alias ? { display_name: alias } : undefined,
+    },
+  });
+  if (error) {
+    if (/rate limit|security purposes|seconds/i.test(error.message)) return { error: "Hemos enviado demasiados correos. Espera unos minutos e inténtalo de nuevo." };
+    // En "entrar", no revelamos si el correo existe: mismo mensaje que si todo fue bien.
+    if (!/signups not allowed|not found/i.test(error.message)) {
+      console.error("requestEmailCode:", error.code, error.message);
+      return { error: "No hemos podido enviar el código. Inténtalo de nuevo en un momento." };
+    }
+  }
+  return { step: "code", email, ok: `Te hemos enviado una contraseña temporal (código de 6 cifras) a ${email}. Caduca en unos minutos.` };
+}
+
+export async function verifyEmailCode(_: CodeState, fd: FormData): Promise<CodeState> {
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const token = String(fd.get("token") ?? "").replace(/\D/g, "");
+  if (token.length < 6) return { step: "code", email, error: "Escribe el código completo." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+  if (error) return { step: "code", email, error: "Código incorrecto o caducado. Pide uno nuevo si hace falta." };
+  redirect("/inicio");
+}
+
+const phoneRe = /^\+[1-9]\d{7,14}$/;
+export async function requestPhoneCode(_: CodeState, fd: FormData): Promise<CodeState> {
+  const phone = String(fd.get("prefix") ?? "") + String(fd.get("phone") ?? "").replace(/\D/g, "");
+  if (!phoneRe.test(phone)) return { error: "Escribe un número de móvil válido." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({ phone });
+  if (error) {
+    if (/provider|sms|phone.*(disabled|not enabled)|unsupported/i.test(error.message)) return { error: "El acceso por teléfono todavía no está activado." };
+    if (/rate limit|seconds/i.test(error.message)) return { error: "Espera un poco antes de pedir otro código." };
+    console.error("requestPhoneCode:", error.code, error.message);
+    return { error: "No hemos podido enviar el SMS. Inténtalo de nuevo." };
+  }
+  return { step: "code", phone, ok: `Te hemos enviado un código por SMS al ${phone}.` };
+}
+
+export async function verifyPhoneCode(_: CodeState, fd: FormData): Promise<CodeState> {
+  const phone = String(fd.get("phone") ?? "");
+  const token = String(fd.get("token") ?? "").replace(/\D/g, "");
+  if (token.length < 6) return { step: "code", phone, error: "Escribe las 6 cifras." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
+  if (error) return { step: "code", phone, error: "Código incorrecto o caducado." };
+  redirect("/inicio");
+}

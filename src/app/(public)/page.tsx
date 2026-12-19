@@ -26,7 +26,7 @@ const testimonials = [
 function Step({ i, t, d }: { i: number; t: string; d: string }) {
   return (
     <li className="card relative p-6">
-      <span className="font-display text-4xl text-rose-200">{String(i).padStart(2, "0")}</span>
+      <span className="font-display text-4xl text-cyan-300/70">{String(i).padStart(2, "0")}</span>
       <h3 className="mt-2 text-lg font-semibold">{t}</h3>
       <p className="mt-1 text-sm text-ink/60">{d}</p>
     </li>
@@ -38,12 +38,12 @@ export default function Home() {
     <>
       {/* HERO */}
       <section className="relative overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_80%_10%,#ffd6e0_0%,transparent_60%),radial-gradient(50%_50%_at_0%_100%,#ffe9dc_0%,transparent_60%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_80%_10%,rgb(168_85_255/.28)_0%,transparent_60%),radial-gradient(50%_50%_at_0%_100%,rgb(0_240_255/.16)_0%,transparent_60%)]" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-12 md:grid-cols-[1.1fr_1fr] md:pt-20">
           <div>
             <span className="chip"><HeartLogo size={14} /> Solo para mayores de 18 años · Perfiles verificables</span>
-            <h1 className="mt-6 font-display text-5xl leading-[1.05] tracking-tight sm:text-6xl">
-              Las mejores historias comienzan con una <span className="italic text-rose-600">conexión.</span>
+            <h1 className="neon-title mt-6 font-display text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+              Las mejores historias comienzan con una conexión.
             </h1>
             <p className="mt-6 max-w-lg text-lg text-ink/70">Conoce personas, descubre nuevas conexiones y encuentra a alguien especial.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -58,7 +58,7 @@ export default function Home() {
           </div>
 
           <div className="relative mx-auto h-[420px] w-full max-w-md">
-            <div className="glow-ring absolute left-1/2 top-[52%] z-10 w-fit -translate-x-1/2 -translate-y-1/2 rounded-full bg-white p-3 shadow-xl"><HeartLogo size={64} animated className="heart-glow" /></div>
+            <div className="glow-ring absolute left-1/2 top-[52%] z-10 w-fit -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/60 p-3 shadow-xl ring-1 ring-cyan-300/40"><HeartLogo size={64} animated className="heart-glow" /></div>
             {demo.slice(0, 2).map((p, i) => (
               <figure
                 key={p.slug}
