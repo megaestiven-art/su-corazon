@@ -7,7 +7,7 @@ export const site = {
   tagline: "Conoce su corazón",
   description:
     "Plataforma de citas para mayores de 18 años. Conoce personas, descubre nuevas conexiones y encuentra a alguien especial.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hola@example.com",
   locale: "es_ES",
 };
