@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { signIn, requestEmailCode, verifyEmailCode, requestPhoneCode, verifyPhoneCode, type CodeState } from "./actions";
+import { signIn, quickSignUp, requestEmailCode, verifyEmailCode, requestPhoneCode, verifyPhoneCode, type CodeState } from "./actions";
 import { Alert, Submit } from "@/components/ui/FormBits";
 import type { Providers } from "@/lib/auth-providers";
 
@@ -28,7 +28,7 @@ export function AuthPanel({ initial, next = "/inicio", linkError = false, provid
       {linkError && <div className="mb-4"><Alert>El enlace no es válido o ha caducado. Pide un código nuevo.</Alert></div>}
       <div key={tab} className="fade-in">
         {tab === "entrar" && <LoginTab next={next} />}
-        {tab === "registro" && <EmailCode mode="registro" />}
+        {tab === "registro" && <RegisterTab />}
         {tab === "telefono" && <PhoneTab enabled={providers.phone} />}
       </div>
       <Social providers={providers} onPhone={() => setTab("telefono")} next={next} />
@@ -53,6 +53,30 @@ function LoginTab({ next }: { next: string }) {
       </div>
       <Submit>Entrar</Submit>
       <button type="button" onClick={() => setWithCode(true)} className="min-h-11 w-full text-sm text-cyan-300">Sin contraseña: envíame una contraseña temporal</button>
+    </form>
+  );
+}
+
+/* ---------------- Registro: correo + contraseña (o contraseña temporal por correo) ---------------- */
+function RegisterTab() {
+  const [withCode, setWithCode] = useState(false);
+  const [state, action] = useActionState(quickSignUp, undefined);
+  if (withCode) return (<><EmailCode mode="registro" /><button type="button" onClick={() => setWithCode(false)} className="mt-3 min-h-11 w-full text-sm text-cyan-300">Crear cuenta con contraseña</button></>);
+  return (
+    <form action={action} className="space-y-4">
+      <div><h1 className="font-display text-3xl font-semibold">Crea tu cuenta</h1><p className="mt-1 text-sm text-ink/60">Con tu correo y una contraseña. Tu móvil podrá guardarla para entrar siempre directo.</p></div>
+      {state?.error && <Alert>{state.error}</Alert>}
+      {state?.ok && <Alert kind="ok">{state.ok}</Alert>}
+      <div><label className="label" htmlFor="r-email">Correo electrónico</label><input className="input" id="r-email" name="email" type="email" inputMode="email" autoComplete="username" required defaultValue={state?.fields?.email} placeholder="tu@correo.com" /></div>
+      <div><label className="label" htmlFor="r-alias">Nombre o alias <span className="font-normal text-ink/45">(opcional)</span></label><input className="input" id="r-alias" name="alias" autoComplete="nickname" maxLength={30} /></div>
+      <div><label className="label" htmlFor="r-pass">Contraseña</label><input className="input" id="r-pass" name="password" type="password" autoComplete="new-password" minLength={8} required /><p className="mt-1 text-xs text-ink/50">Mínimo 8 caracteres, con letras y números.</p></div>
+      <div><label className="label" htmlFor="r-pass2">Repite la contraseña</label><input className="input" id="r-pass2" name="password2" type="password" autoComplete="new-password" required /></div>
+      <label className="flex items-start gap-3 text-sm text-ink/80">
+        <input type="checkbox" name="adult" required className="mt-0.5 h-5 w-5 flex-none accent-cyan-400" />
+        <span>Tengo 18 años o más y acepto los <Link href="/legal/terminos" className="text-cyan-300 underline">términos</Link> y la <Link href="/legal/privacidad" className="text-cyan-300 underline">política de privacidad</Link>.</span>
+      </label>
+      <Submit>Crear cuenta</Submit>
+      <button type="button" onClick={() => setWithCode(true)} className="min-h-11 w-full text-sm text-cyan-300">Prefiero recibir una contraseña temporal por correo</button>
     </form>
   );
 }

@@ -71,6 +71,33 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   redirect(`/registro/revisa-tu-correo?email=${encodeURIComponent(d.email)}`);
 }
 
+/** Registro rápido con correo y contraseña. Si «Confirm email» está desactivado en Supabase, entra al momento. */
+export async function quickSignUp(_: FormState, fd: FormData): Promise<FormState> {
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const password = String(fd.get("password") ?? "");
+  const alias = String(fd.get("alias") ?? "").trim().slice(0, 30);
+  const fields = { email };
+  if (!z.email().safeParse(email).success) return { error: "Ese correo no parece válido. Revísalo.", fields };
+  if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return { error: "La contraseña necesita mínimo 8 caracteres, con letras y números.", fields };
+  if (password !== fd.get("password2")) return { error: "Las contraseñas no coinciden.", fields };
+  if (fd.get("adult") !== "on") return { error: "Debes confirmar que tienes 18 años o más y aceptar los términos.", fields };
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email, password,
+    options: { emailRedirectTo: `${await origin()}/auth/callback?next=/bienvenida`, data: alias.length >= 2 ? { display_name: alias } : {} },
+  });
+  if (error) {
+    if (/already|registered|exists/i.test(error.message)) return { error: "Ya existe una cuenta con ese correo. Entra desde la pestaña «Entrar».", fields };
+    if (/rate limit/i.test(error.message)) return { error: "Demasiados intentos. Espera unos minutos.", fields };
+    if (/password/i.test(error.message)) return { error: "La contraseña no cumple los requisitos de seguridad.", fields };
+    if (/sending|smtp|not authorized/i.test(error.message)) return { error: "No hemos podido enviar el correo de confirmación. Inténtalo más tarde.", fields };
+    console.error("quickSignUp:", error.code, error.message);
+    return { error: `No hemos podido crear la cuenta. Inténtalo de nuevo. (${error.code ?? "error"})`, fields };
+  }
+  if (data.session) redirect("/bienvenida");
+  return { ok: `Te hemos enviado un correo a ${email} para confirmar tu cuenta.`, fields };
+}
+
 export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   const password = String(fd.get("password") ?? "");
