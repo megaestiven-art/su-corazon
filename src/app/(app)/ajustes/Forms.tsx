@@ -122,7 +122,7 @@ export function BlockedList({ me, list }: { me: string; list: { id: string; name
     <section className="card p-6">
       <h2 className="text-lg font-semibold">Personas bloqueadas</h2>
       {items.length ? <ul className="mt-3 divide-y divide-rose-50">{items.map((b) => (
-        <li key={b.id} className="flex items-center justify-between py-2.5 text-sm"><span>{b.name} <span className="text-xs text-ink/40">· {new Date(b.at).toLocaleDateString("es-ES")}</span></span><button onClick={() => unblock(b.id)} className="text-rose-600">Desbloquear</button></li>
+        <li key={b.id} className="flex items-center justify-between py-2.5 text-sm"><span>{b.name} <span className="text-xs text-ink/40">· {new Date(b.at).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" })}</span></span><button onClick={() => unblock(b.id)} className="text-rose-600">Desbloquear</button></li>
       ))}</ul> : <p className="mt-2 text-sm text-ink/55">No has bloqueado a nadie.</p>}
     </section>
   );

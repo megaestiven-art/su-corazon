@@ -60,7 +60,7 @@ export function Unlocks({ admirers, mystery, mysteryCost }: { admirers: Admirers
       </div>
       <div className="space-y-1 p-3">
         <p className="font-semibold">{i.unlocked ? i.display_name : `${i.initial}•••`}, {i.age} {i.photo_verified && <IconShield size={14} className="inline text-sky-600" />}</p>
-        <p className="text-xs text-ink/60">{i.city}{i.distance_km != null && ` · a unos ${i.distance_km} km`}{i.liked_at && ` · ${timeAgo(i.liked_at)}`}</p>
+        <p suppressHydrationWarning className="text-xs text-ink/60">{i.city}{i.distance_km != null && ` · a unos ${i.distance_km} km`}{i.liked_at && ` · ${timeAgo(i.liked_at)}`}</p>
         {kind === "admirer" && <p className="text-xs text-ink/70">Hay una persona que ha sentido curiosidad por ti.</p>}
         {i.bio && <p className="line-clamp-2 text-xs text-ink/70">{i.bio}</p>}
         {!!i.interests?.length && <div className="flex flex-wrap gap-1 pt-1">{i.interests.slice(0, 3).map((t) => <span key={t} className="chip !px-2 !py-0.5 !text-[10px]">{t}</span>)}</div>}

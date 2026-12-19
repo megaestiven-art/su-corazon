@@ -9,11 +9,11 @@ import { ReportDialog } from "@/components/app/ReportDialog";
 import { HeartLogo } from "@/components/HeartLogo";
 import { IconBack, IconCheck, IconImage, IconMore, IconSend } from "@/components/app/Icons";
 import { compressToBlob, randomName } from "@/lib/images";
-import { isOnline } from "@/lib/photos";
+import { isOnline, TZ } from "@/lib/photos";
 import type { Conversation, Message } from "@/lib/types";
 
-const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
-const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
+const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: TZ });
 
 export function ChatRoom({ me, conv, otherPhoto, initial }: { me: string; conv: Conversation; otherPhoto?: string; initial: Message[] }) {
   const supabase = useMemo(() => createClient(), []);

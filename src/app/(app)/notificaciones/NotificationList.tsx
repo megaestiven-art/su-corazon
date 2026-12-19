@@ -51,7 +51,7 @@ export function NotificationList({ me, initial }: { me: string; initial: Notif[]
             <li key={n.id}>
               <Link href={d.href} onClick={() => !n.read_at && readOne(n.id)} className={`card flex items-center gap-4 p-4 transition hover:bg-rose-50/40 ${n.read_at ? "opacity-70" : ""}`}>
                 {n.actor ? <Avatar src={n.actor.photo} name={n.actor.name} size={46} /> : <span className="flex h-[46px] w-[46px] items-center justify-center rounded-full bg-rose-50"><HeartLogo size={24} /></span>}
-                <div className="min-w-0 flex-1"><p className={`text-sm ${n.read_at ? "" : "font-semibold"}`}>{d.text}</p><p className="text-xs text-ink/45">{timeAgo(n.created_at)}</p></div>
+                <div className="min-w-0 flex-1"><p className={`text-sm ${n.read_at ? "" : "font-semibold"}`}>{d.text}</p><p suppressHydrationWarning className="text-xs text-ink/45">{timeAgo(n.created_at)}</p></div>
                 {!n.read_at && <span className="h-2.5 w-2.5 rounded-full bg-rose-500" aria-label="No leída" />}
               </Link>
             </li>
