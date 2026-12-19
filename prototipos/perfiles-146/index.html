@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00f0ff">
+<title>Su Corazón · 146 perfiles destacados (prototipo)</title>
+<!-- En la web real se mantienen el manifiesto y el service worker:
+     <link rel="manifest" href="/manifest.json">  y  navigator.serviceWorker.register("/sw.js") -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="heart.css">
+<style>
+:root{--bg:#07070f;--panel:rgba(20,24,38,.72);--line:rgba(255,255,255,.1);--ink:#e9eef7;--mute:#9aa3b8;--cyan:#00f0ff;--violet:#a855ff;--red:#e3001b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 60% at 10% -10%,rgba(168,85,255,.25),transparent 60%),radial-gradient(90% 50% at 110% 10%,rgba(0,240,255,.16),transparent 60%),var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;min-height:100vh;padding-bottom:40px}
+h1,h2,h3,.disp{font-family:"Chakra Petch",Inter,sans-serif;margin:0}
+header{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(7,7,15,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto}
+.top h1{font-size:19px}.top h1 span{color:var(--cyan)}
+.count{margin-left:auto;text-align:right;font-size:11px;color:var(--mute)}.count b{display:block;font:700 22px/1 "Chakra Petch";color:var(--cyan)}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.notice{font-size:12px;color:#ffd7a8;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.pill{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 13px Inter;cursor:pointer}
+.pill[aria-selected=true]{border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,.12)}
+.pill b{color:var(--violet);margin-left:4px}
+.filters{display:grid;gap:10px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.filters label{display:flex;align-items:center;gap:8px;font-size:13px}
+.filters input[type=search]{width:100%;background:#0b0d16;border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--ink);font:16px Inter}
+input[type=range]{flex:1;accent-color:var(--cyan)}input[type=checkbox]{accent-color:var(--cyan);width:18px;height:18px}
+.btn{border:0;border-radius:12px;padding:10px 12px;font:600 13px Inter;cursor:pointer;color:var(--ink);min-height:42px}
+.btn.primary{background:linear-gradient(100deg,var(--cyan),var(--violet));color:#05060a}
+.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.btn.on{background:rgba(0,240,255,.14);border:1px solid var(--cyan);color:var(--cyan)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.new{width:100%;margin-bottom:12px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:720px){#grid{grid-template-columns:repeat(3,1fr)}}@media(min-width:1000px){#grid{grid-template-columns:repeat(4,1fr)}}
+.pcard{content-visibility:auto;contain-intrinsic-size:auto 420px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);backdrop-filter:blur(10px);display:flex;flex-direction:column}
+.pphoto{position:relative;padding:0;border:0;background:none;cursor:pointer;display:block;aspect-ratio:4/5}
+.ph{width:100%;height:100%}.ph svg,.ph img{width:100%;height:100%;display:block;object-fit:cover}
+.online{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:999px;color:#7dffb3}
+.online i{width:7px;height:7px;border-radius:50%;background:#22e07a;box-shadow:0 0 8px #22e07a}
+.demo{position:absolute;right:8px;top:8px;font-size:10px;background:rgba(245,158,11,.9);color:#1a1200;padding:2px 7px;border-radius:999px;font-weight:700}
+.mode{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(7,7,15,.75);border:1px solid}
+.m-hoy{color:#ff8fab;border-color:#ff8fab}.m-lejanas{color:var(--cyan);border-color:var(--cyan)}.m-amigos{color:#c4a5ff;border-color:#c4a5ff}
+.pbody{padding:10px;display:flex;flex-direction:column;gap:5px;flex:1}
+.pbody h3{font-size:16px}.meta{margin:0;font-size:12px;color:var(--mute)}
+.tags{margin:0;display:flex;flex-wrap:wrap;gap:4px}.tags span{font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:2px 7px;color:#cfd5e4}
+.half-mini.done{color:#7dffb3}.half-mini.broken{color:#ff8a9a}
+.acts{display:grid;grid-template-columns:1fr;gap:6px;margin-top:auto;padding-top:4px}
+@media(min-width:420px){.acts{grid-template-columns:1fr 1fr}}
+#sentinel{height:40px;display:grid;place-items:center;color:var(--mute);font-size:12px}
+#empty{text-align:center;color:var(--mute);padding:40px 0}
+.info-line{font-size:12px;color:var(--mute);margin:6px 2px 10px;display:flex;justify-content:space-between}
+dialog{border:1px solid var(--line);border-radius:22px;background:#0f1220;color:var(--ink);padding:18px;width:min(560px,94vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.x{background:rgba(255,255,255,.08);border:0;color:var(--ink);width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
+.big .ph{aspect-ratio:4/5;border-radius:16px;overflow:hidden}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.thumbs button{border:2px solid transparent;border-radius:12px;padding:0;background:none;overflow:hidden;color:var(--mute);font-size:10px;cursor:pointer}
+.thumbs button.on{border-color:var(--cyan);color:var(--cyan)}.thumbs .ph{aspect-ratio:4/5}
+.thumbs span{display:block;padding:3px 0}
+.bio{white-space:pre-wrap;color:#cfd5e4}.info{font-size:12px;color:var(--mute)}
+.who{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:14px}.who .face{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none}
+.who small{display:block;color:var(--mute)}.muted{color:var(--mute)}
+form label.f{display:block;font-size:13px;margin:10px 0 4px;color:#cfd5e4}
+form input:not([type=checkbox]),form select,form textarea{width:100%;background:#0b0d16;border:1px solid var(--line);border-radius:12px;padding:11px;color:var(--ink);font:16px Inter}
+form textarea{min-height:96px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.err{color:#ff8a9a;font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#07070f;padding:11px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.foot{margin-top:24px;text-align:center;font-size:12px;color:var(--mute)}.foot button{background:none;border:0;color:var(--cyan);text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <svg width="34" height="31" viewBox="0 0 100 92" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b4f"/><stop offset="1" stop-color="#a5000f"/></linearGradient></defs><path d="M50 90C22 70 2 53 2 30 2 14 14 2 30 2c9 0 16 4.6 20 11.6C54 6.6 61 2 70 2c16 0 28 12 28 28 0 23-20 40-48 60Z" fill="url(#lg)" stroke="#f5c96b" stroke-width="3"/><path d="M50 62C40 55 33 49 33 41c0-5.5 4.2-9.6 9.6-9.6 3.2 0 5.8 1.6 7.4 4 1.6-2.4 4.2-4 7.4-4 5.4 0 9.6 4.1 9.6 9.6 0 8-7 14-17 21Z" fill="#fff"/></svg>
+    <h1>Su <span>Corazón</span></h1>
+    <div class="count"><b id="count">146</b>perfiles destacados</div>
+  </div>
+</header>
+<main>
+  <p class="notice">Prototipo: los 146 perfiles son <b>ficticios de demostración</b> e ilustraciones. Tus acciones se guardan solo en este navegador.</p>
+
+  <div class="row" role="tablist" aria-label="Listas">
+    <button class="pill" data-tab="feed" aria-selected="true">Destacados</button>
+    <button class="pill" data-tab="added" aria-selected="false">Mis conexiones<b id="addedN">0</b></button>
+    <button class="pill" data-tab="complete" aria-selected="false">Corazones completos<b id="completeN">0</b></button>
+  </div>
+
+  <section class="filters" aria-label="Filtros">
+    <div class="row" role="tablist" aria-label="Intención">
+      <button class="pill" data-mode="all" aria-selected="true">Todos</button>
+      <button class="pill" data-mode="hoy" aria-selected="false">Citas para hoy</button>
+      <button class="pill" data-mode="lejanas" aria-selected="false">Citas lejanas</button>
+      <button class="pill" data-mode="amigos" aria-selected="false">Solo amigos</button>
+    </div>
+    <input id="q" type="search" placeholder="Buscar por nombre o ciudad" aria-label="Buscar">
+    <label><input id="online" type="checkbox"> Solo «En línea ahora»</label>
+    <label><input id="near" type="checkbox"> Perfiles cerca: hasta <b id="kmV">30</b> km <input id="km" type="range" min="2" max="100" value="30" disabled aria-label="Distancia máxima"></label>
+  </section>
+
+  <button id="newBtn" class="btn primary new">＋ Crear perfil y añadirlo al feed</button>
+  <div class="info-line"><span id="shownInfo"></span><span>Pulsa una foto para ver sus 4 fotos</span></div>
+
+  <div id="grid"></div>
+  <p id="empty" hidden>No hay perfiles con estos filtros.</p>
+  <div id="sentinel">Cargando más perfiles…</div>
+
+  <p class="foot"><button id="reset">Reiniciar prototipo</button></p>
+</main>
+
+<!-- Fotos del perfil -->
+<dialog id="photoDlg" aria-label="Fotos del perfil">
+  <div class="dhead"><h2 class="title"></h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
+  <div class="big"></div><div class="thumbs"></div>
+  <p class="info"></p><p class="bio"></p>
+</dialog>
+
+<!-- Mitad de corazón -->
+<dialog id="heartDlg" aria-label="Mitad de corazón">
+  <div class="who"></div>
+  <div class="heart-stage">
+    <svg width="0" height="0" style="position:absolute"><defs>
+      <linearGradient id="hg-left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b4f"/><stop offset="1" stop-color="#a5000f"/></linearGradient>
+      <linearGradient id="hg-right" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855ff"/><stop offset="1" stop-color="#00f0ff"/></linearGradient>
+      <linearGradient id="hg-ghost" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.06)"/><stop offset="1" stop-color="rgba(255,255,255,.02)"/></linearGradient>
+    </defs></svg>
+    <div class="half left"><svg viewBox="0 0 200 180"><path class="shape" d="M100 172C46 134 6 102 6 58 6 28 30 6 60 6c18 0 32 9 40 22 8-13 22-22 40-22 30 0 54 22 54 52 0 44-40 76-94 114Z" fill="url(#hg-left)"/></svg></div>
+    <div class="half right"><svg viewBox="0 0 200 180"><path class="shape" d="M100 172C46 134 6 102 6 58 6 28 30 6 60 6c18 0 32 9 40 22 8-13 22-22 40-22 30 0 54 22 54 52 0 44-40 76-94 114Z"/></svg></div>
+    <svg class="crack" viewBox="0 0 22 150" aria-hidden="true"><path d="M11 0 L4 30 L16 52 L6 80 L17 104 L8 130 L11 150" stroke="#07070f" stroke-width="5" fill="none" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="heart-result" aria-live="polite"></div>
+  <button class="btn primary close" data-close style="width:100%;margin-top:8px">Seguir descubriendo</button>
+</dialog>
+
+<!-- Crear perfil -->
+<dialog id="newDlg" aria-label="Crear perfil">
+  <form id="newForm" method="dialog" novalidate>
+    <div class="dhead"><h2>Nuevo perfil</h2><button class="x" value="cancel" aria-label="Cerrar">✕</button></div>
+    <p class="err" id="newErr" hidden></p>
+    <div class="two">
+      <div><label class="f" for="nName">Nombre o alias</label><input id="nName" name="name" maxlength="30" required></div>
+      <div><label class="f" for="nAge">Edad (18+)</label><input id="nAge" name="age" type="number" min="18" max="99" inputmode="numeric" required></div>
+    </div>
+    <div class="two">
+      <div><label class="f" for="nCity">Ciudad</label><select id="nCity" name="city"></select></div>
+      <div><label class="f" for="nMode">Busca</label><select id="nMode" name="mode"><option value="hoy">Citas para hoy</option><option value="lejanas">Citas lejanas</option><option value="amigos">Solo amigos</option></select></div>
+    </div>
+    <div class="two">
+      <div><label class="f" for="nSign">Signo</label><select id="nSign" name="sign"></select></div>
+      <div><label class="f" for="nKids">Hijos</label><select id="nKids" name="kids"></select></div>
+    </div>
+    <label class="f" for="nBio">Biografía <span id="bioN" style="float:right;color:var(--mute)">0/500</span></label>
+    <textarea id="nBio" name="bio" maxlength="500"></textarea>
+    <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="online" checked> Mostrar «En línea»</label>
+    <button class="btn primary" style="width:100%;margin-top:12px" value="create">Crear y añadir al feed</button>
+  </form>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+<script src="profiles-146.js"></script>
+<script src="feed.js"></script>
+</body>
+</html>
