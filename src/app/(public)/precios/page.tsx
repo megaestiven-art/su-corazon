@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { getSettings } from "@/lib/settings";
+import { getSettings, defaultSettings } from "@/lib/settings";
 import { PricingCards } from "@/components/PricingCards";
 import { PageHero } from "@/components/Prose";
 
@@ -7,10 +7,15 @@ export const metadata = { title: "Precios", description: "Planes Gratis, Premium
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const supabase = await createClient();
-  const [{ data: u }, s] = await Promise.all([supabase.auth.getUser(), getSettings(supabase)]);
+  let u: { user: unknown } = { user: null };
   let current;
-  if (u.user) current = (await supabase.rpc("my_account_summary")).data?.plan;
+  let s = defaultSettings();
+  try {
+    const supabase = await createClient();
+    const [r, st] = await Promise.all([supabase.auth.getUser(), getSettings(supabase)]);
+    u = r.data; s = st;
+    if (u.user) current = (await supabase.rpc("my_account_summary")).data?.plan;
+  } catch (e) { console.error("precios:", (e as Error).message); }
   return (
     <>
       <PageHero title="Planes sencillos, sin sorpresas" intro="Empieza gratis. Mejora cuando quieras más visibilidad y funciones. Cancela en cualquier momento." />

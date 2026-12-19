@@ -10,8 +10,9 @@ const links = [
 ];
 
 export async function SiteHeader() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
+  // Si Supabase no responde o falta configuración, la web pública se muestra igual (como visitante)
+  let data: { user: unknown } = { user: null };
+  try { data = (await (await createClient()).auth.getUser()).data; } catch (e) { console.error("SiteHeader:", (e as Error).message); }
   return (
     <header className="sticky top-0 z-40 border-b border-rose-100/70 bg-cream/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
