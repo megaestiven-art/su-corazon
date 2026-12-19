@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useActionState } from "react";
+import { MostrarContrasena } from "../MostrarContrasena";
 import { signIn } from "../actions";
 import { Alert, Submit } from "@/components/ui/FormBits";
 
@@ -17,6 +18,7 @@ export function LoginForm({ next, linkError }: { next: string; linkError: boolea
       <div>
         <div className="flex items-center justify-between"><label className="label" htmlFor="password">Contraseña</label><Link href="/recuperar" className="mb-1 text-xs text-rose-600 hover:underline">¿La has olvidado?</Link></div>
         <input className="input" id="password" name="password" type="password" autoComplete="current-password" required />
+        <MostrarContrasena target="password" />
       </div>
       <Submit>Iniciar sesión</Submit>
       <p className="text-center text-sm text-ink/60">¿Aún no tienes cuenta? <Link href="/registro" className="font-semibold text-rose-600">Regístrate gratis</Link></p>

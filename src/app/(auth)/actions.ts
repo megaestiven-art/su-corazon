@@ -168,7 +168,6 @@ export async function requestEmailCode(_: CodeState, fd: FormData): Promise<Code
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   const alias = String(fd.get("alias") ?? "").trim().slice(0, 40);
   if (!z.email().safeParse(email).success) return { error: "Escribe un correo válido, por ejemplo nombre@gmail.com" };
-  if (mode === "registro" && fd.get("adult") !== "on") return { error: "Debes confirmar que tienes 18 años o más y aceptar los términos." };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,

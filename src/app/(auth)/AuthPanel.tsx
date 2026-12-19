@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { signIn, quickSignUp, requestEmailCode, verifyEmailCode, requestPhoneCode, verifyPhoneCode, type CodeState } from "./actions";
 import { Alert, Submit } from "@/components/ui/FormBits";
+import { MostrarContrasena } from "./MostrarContrasena";
 import type { Providers } from "@/lib/auth-providers";
 
 type Tab = "entrar" | "registro" | "telefono";
@@ -50,6 +51,7 @@ function LoginTab({ next }: { next: string }) {
       <div>
         <div className="flex items-center justify-between"><label className="label" htmlFor="password">Contraseña</label><Link href="/recuperar" className="mb-1 text-xs text-cyan-300 hover:underline">¿La has olvidado?</Link></div>
         <input className="input" id="password" name="password" type="password" autoComplete="current-password" required />
+        <MostrarContrasena target="password" />
       </div>
       <Submit>Entrar</Submit>
       <button type="button" onClick={() => setWithCode(true)} className="min-h-11 w-full text-sm text-cyan-300">Sin contraseña: envíame una contraseña temporal</button>
@@ -69,7 +71,7 @@ function RegisterTab() {
       {state?.ok && <Alert kind="ok">{state.ok}</Alert>}
       <div><label className="label" htmlFor="r-email">Correo electrónico</label><input className="input" id="r-email" name="email" type="email" inputMode="email" autoComplete="username" required defaultValue={state?.fields?.email} placeholder="tu@correo.com" /></div>
       <div><label className="label" htmlFor="r-alias">Nombre o alias <span className="font-normal text-ink/45">(opcional)</span></label><input className="input" id="r-alias" name="alias" autoComplete="nickname" maxLength={30} /></div>
-      <div><label className="label" htmlFor="r-pass">Contraseña</label><input className="input" id="r-pass" name="password" type="password" autoComplete="new-password" minLength={8} required /><p className="mt-1 text-xs text-ink/50">Mínimo 8 caracteres, con letras y números.</p></div>
+      <div><label className="label" htmlFor="r-pass">Contraseña</label><input className="input" id="r-pass" name="password" type="password" autoComplete="new-password" minLength={8} required /><p className="mt-1 text-xs text-ink/50">Mínimo 8 caracteres, con letras y números.</p><MostrarContrasena target="r-pass" /></div>
       <div><label className="label" htmlFor="r-pass2">Repite la contraseña</label><input className="input" id="r-pass2" name="password2" type="password" autoComplete="new-password" required /></div>
       <label className="flex items-start gap-3 text-sm text-ink/80">
         <input type="checkbox" name="adult" required className="mt-0.5 h-5 w-5 flex-none accent-cyan-400" />
@@ -113,12 +115,9 @@ function EmailCode({ mode }: { mode: "registro" | "login" }) {
       <div><label className="label" htmlFor={`e-${mode}`}>Correo electrónico</label><input className="input" id={`e-${mode}`} name="email" type="email" inputMode="email" autoComplete="email" required placeholder="tu@correo.com" defaultValue={email} /></div>
       {mode === "registro" && (<>
         <div><label className="label" htmlFor="alias">Nombre o alias <span className="font-normal text-ink/45">(opcional)</span></label><input className="input" id="alias" name="alias" autoComplete="nickname" maxLength={30} placeholder="Cómo quieres que te llamen" /></div>
-        <label className="flex items-start gap-3 text-sm text-ink/80">
-          <input type="checkbox" name="adult" required className="mt-0.5 h-5 w-5 flex-none accent-cyan-400" />
-          <span>Tengo 18 años o más y acepto los <Link href="/legal/terminos" className="text-cyan-300 underline">términos</Link> y la <Link href="/legal/privacidad" className="text-cyan-300 underline">política de privacidad</Link>.</span>
-        </label>
       </>)}
       <Submit>{mode === "registro" ? "Crear cuenta" : "Enviar contraseña temporal"}</Submit>
+      {mode === "registro" && <p className="text-center text-xs text-ink/60">Al crear tu cuenta confirmas que tienes 18 años o más y aceptas los <Link href="/legal/terminos" className="text-cyan-300 underline">términos</Link> y la <Link href="/legal/privacidad" className="text-cyan-300 underline">política de privacidad</Link>.</p>}
     </form>
   );
 }
