@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Su Corazón app futurista</title>
+<meta name="claude:search" content="Prototipo de app de citas futurista en modo oscuro con neón cian y violeta. Permite editar el perfil y una galería de hasta 30 fotos, descubrir perfiles por intención, cercanía y estado en línea, encontrar tu mitad de corazón, chatear solo con emojis y ganar rositas con fotos, encuestas y música. Los datos se guardan en el navegador.">
+<meta name="theme-color" content="#00f0ff">
+<!-- En la web real: <link rel="manifest" href="/manifest.json"> y registro de /sw.js (ya activos en su-corazon.vercel.app) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* =====================================================================
+   SU CORAZÓN · App (prototipo con datos en localStorage)
+   Estética: negro profundo, neón cian/violeta, cristal. Mobile-first.
+   ===================================================================== */
+:root{color-scheme:dark;--bg:#07070f;--sp:#11141c;--sp2:#1a1f2b;--ink:#e9eef7;--mute:#93a0b8;--cy:#00f0ff;--vi:#a855ff;--pk:#ff3d8b;--rd:#e3001b;--ok:#3dffa8;--bad:#ff5a7a;
+  --gl:rgba(18,22,33,.72);--ln:rgba(140,170,255,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(60vmax 40vmax at 90% -10%,rgba(168,85,255,.25),transparent 60%),radial-gradient(50vmax 35vmax at -10% 30%,rgba(0,240,255,.13),transparent 60%),var(--bg);background-attachment:fixed}
+h1,h2,h3,.disp{font-family:"Chakra Petch",Inter,sans-serif}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px}
+h2{font-size:22px;margin:0 0 10px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;border:1px solid var(--ln);background:rgba(22,27,40,.6);cursor:pointer;font-weight:600;transition:transform .15s,box-shadow .2s,border-color .2s}
+.btn:hover{border-color:rgba(0,240,255,.55);box-shadow:0 0 22px -6px rgba(0,240,255,.45)}
+.btn:active{transform:scale(.97)}
+.btn.main{border:0;color:#05060a;background:linear-gradient(100deg,var(--cy),var(--vi));box-shadow:0 10px 30px -10px rgba(0,240,255,.5)}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:var(--gl);border:1px solid var(--ln);border-radius:22px;padding:18px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 24px 60px -24px #000}
+.input,select,textarea{width:100%;min-height:48px;padding:12px 14px;font-size:16px;border-radius:12px;border:1px solid rgba(140,170,255,.2);background:rgba(4,6,12,.65)}
+textarea{min-height:120px;resize:vertical}
+.input:focus,select:focus,textarea:focus{outline:0;border-color:var(--cy);box-shadow:0 0 0 3px rgba(0,240,255,.16)}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--ln);background:rgba(0,0,0,.3);cursor:pointer;font-size:14px;font-weight:600;color:var(--mute)}
+.chip[aria-pressed=true]{color:var(--ink);border-color:rgba(0,240,255,.5);background:linear-gradient(100deg,rgba(0,240,255,.16),rgba(168,85,255,.22))}
+.demo{font-size:13px;color:#cdb4ff}
+.bar{height:8px;border-radius:8px;background:var(--ln);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--vi));transition:width .4s}
+
+/* Cabecera y navegación inferior */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:rgba(7,7,15,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.brand{display:flex;align-items:center;gap:8px;font:700 19px "Chakra Petch"}
+.brand b{color:var(--cy)}
+.roses{margin-left:auto;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid rgba(255,61,139,.45);background:rgba(255,61,139,.1);font-weight:700}
+.roses svg{width:18px;height:18px}
+main{max-width:760px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(7,7,15,.88);backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{min-height:62px;border:0;background:none;cursor:pointer;display:grid;place-items:center;gap:2px;color:var(--mute);font-size:12px;font-weight:600;padding:6px 0}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs button[aria-current=page]{color:var(--cy)}
+nav.tabs button[aria-current=page] svg{filter:drop-shadow(0 0 6px rgba(0,240,255,.7))}
+.view{display:none}.view.on{display:block;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stack{display:grid;gap:14px}
+
+/* Mitad de corazón */
+.halfbox{display:grid;gap:16px;text-align:center;overflow:hidden;position:relative}
+.hearts{position:relative;height:190px;display:flex;justify-content:center;align-items:center}
+.hearts svg{width:170px;height:160px;transition:transform 1s cubic-bezier(.5,0,.2,1),opacity .6s}
+.hearts .l{transform:translateX(-14px)}
+.hearts .r{position:absolute;transform:translateX(160px) rotate(25deg);opacity:0}
+.hearts.join .l{transform:translateX(0)}
+.hearts.join .r{transform:translateX(0);opacity:1}
+.hearts.search .l{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:translateX(-14px) scale(1.06)}}
+.found{display:none;gap:14px;align-items:center;text-align:left}
+.found.on{display:flex;animation:in .5s ease}
+
+/* Personas */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.person{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--ln);background:var(--sp);display:flex;flex-direction:column}
+.person .ph{aspect-ratio:4/5;position:relative}
+.person .ph svg{width:100%;height:100%;display:block}
+.person .info{padding:10px 12px}
+.person b{font-size:16px}
+.online{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+.online i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.online.off i{background:#6b7280;box-shadow:none}
+.dist{position:absolute;top:10px;right:10px;padding:3px 9px;border-radius:99px;font-size:12px;background:rgba(0,0,0,.55)}
+.tag{display:inline-block;margin:6px 4px 0 0;padding:2px 8px;border-radius:8px;font-size:12px;background:rgba(168,85,255,.18);color:#d8c4ff}
+.person .act{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px 10px}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--ln);border-radius:18px}
+
+/* Perfil */
+.cover{position:relative;height:170px;border-radius:22px;overflow:hidden;background:linear-gradient(120deg,#1b1240,#062a33);border:1px solid var(--ln)}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover .btn{position:absolute;right:10px;bottom:10px}
+.avatar{position:relative;width:110px;height:110px;margin:-56px 0 0 18px;border-radius:50%;overflow:hidden;border:3px solid var(--bg);box-shadow:0 0 0 2px var(--cy),0 0 26px rgba(0,240,255,.45);background:var(--sp2);display:grid;place-items:center;font:700 34px "Chakra Petch"}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avbtn{position:absolute;inset:auto 0 0 0;height:32px;border:0;background:rgba(0,0,0,.6);cursor:pointer;font-size:12px;font-weight:600}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.slot{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;border:1px solid var(--ln);background:rgba(0,0,0,.35)}
+.slot img{width:100%;height:100%;object-fit:cover}
+.slot.add{display:grid;place-items:center;cursor:pointer;border-style:dashed;color:var(--mute);font-size:28px}
+.slot .tools{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:4px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.slot .tools button{width:34px;height:34px;border-radius:10px;border:0;background:rgba(0,0,0,.55);cursor:pointer;display:grid;place-items:center}
+.slot .tools button[aria-pressed=true]{background:rgba(0,240,255,.25);box-shadow:inset 0 0 0 1px var(--cy)}
+.slot .tools svg{width:18px;height:18px}
+.slot .badges{position:absolute;top:4px;left:4px;display:flex;gap:4px}
+.slot .badges span{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.65)}
+.count{text-align:right;font-size:13px;color:var(--mute)}
+.count.max{color:var(--pk)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.rules{font-size:14px;color:var(--mute);display:grid;gap:4px;margin:8px 0 0;padding:0;list-style:none}
+.rules li b{color:var(--ink)}
+
+/* Chat de emojis */
+.chat{display:flex;flex-direction:column;height:min(70vh,560px)}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px}
+.msg{max-width:75%;font-size:34px;line-height:1.2;padding:6px 12px;border-radius:18px;background:var(--sp2);align-self:flex-start;animation:in .25s ease}
+.msg.me{align-self:flex-end;background:linear-gradient(100deg,rgba(0,240,255,.2),rgba(168,85,255,.3))}
+.msg small{display:block;font-size:11px;color:var(--mute);font-family:Inter}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.pad button{min-height:56px;font-size:28px;border-radius:14px;border:1px solid var(--ln);background:rgba(0,0,0,.35);cursor:pointer}
+.pad button:active{transform:scale(.92)}
+.packs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.meter{display:flex;gap:4px;margin:8px 0}
+.meter i{flex:1;height:6px;border-radius:6px;background:var(--ln)}
+.meter i.on{background:linear-gradient(90deg,var(--cy),var(--vi))}
+.typing{font-size:13px;color:var(--cy);min-height:20px}
+
+/* Rositas */
+.big{font:700 44px "Chakra Petch";color:var(--pk);line-height:1}
+.q{display:grid;gap:8px;margin-top:8px}
+.log{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25)}
+.log b{color:var(--ok)}
+.done{color:var(--ok);font-weight:600;font-size:14px}
+
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;z-index:60;padding:12px 18px;border-radius:14px;background:var(--sp2);border:1px solid rgba(255,61,139,.5);box-shadow:0 10px 40px #000;transition:.3s;max-width:calc(100% - 32px);font-weight:600;pointer-events:none}
+#toast.on{transform:translate(-50%,0);opacity:1}
+dialog{border:0;padding:0;background:none;color:var(--ink);width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(2,3,8,.75);backdrop-filter:blur(6px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- Corazón rojo de la marca (con su corazón blanco dentro) -->
+  <linearGradient id="hr" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#ff4d5e"/><stop offset=".45" stop-color="#e3001b"/><stop offset="1" stop-color="#8c0010"/></linearGradient>
+  <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#d4a03c"/><stop offset="1" stop-color="#fff1c1"/></linearGradient>
+  <symbol id="heart" viewBox="0 0 100 100"><path d="M50 88C24 69 7 53 7 33 7 19 18 9 31 9c8.6 0 15.2 4.4 19 11.2C53.8 13.4 60.4 9 69 9c13 0 24 10 24 24 0 20-17 36-43 55Z" fill="url(#hr)" stroke="url(#hg)" stroke-width="2.4"/><path transform="translate(50 48.5) scale(.36) translate(-50 -48.5)" d="M50 88C24 69 7 53 7 33 7 19 18 9 31 9c8.6 0 15.2 4.4 19 11.2C53.8 13.4 60.4 9 69 9c13 0 24 10 24 24 0 20-17 36-43 55Z" fill="#fff" stroke="url(#hg)" stroke-width="5"/></symbol>
+  <clipPath id="cl"><rect x="0" y="0" width="50" height="100"/></clipPath>
+  <clipPath id="cr"><rect x="50" y="0" width="50" height="100"/></clipPath>
+  <symbol id="rose" viewBox="0 0 24 24"><path d="M12 3c3 0 5 2 5 4.5S15 12 12 12 7 10 7 7.5 9 3 12 3z" fill="#ff3d8b"/><path d="M12 12v9M12 16c-2-2-4-2-5-1M12 17c2-2 4-2 5-1" stroke="#3dffa8" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<header>
+  <div class="brand"><svg width="30" height="30"><use href="#heart"/></svg>Su <b>Corazón</b></div>
+  <button class="roses" id="rosesBtn" aria-label="Mis rositas"><svg><use href="#rose"/></svg><span id="rosesN">0</span></button>
+</header>
+
+<main>
+  <p class="demo">Prototipo: perfiles de demostración y datos guardados solo en este navegador.</p>
+
+  <!-- ================= INICIO: Mitad de corazón ================= -->
+  <section class="view on" id="v-inicio">
+    <div class="card halfbox">
+      <h1>Tu mitad de corazón</h1>
+      <p class="mute">Cada día te mostramos una única persona: la mitad que mejor completa tu corazón según tu intención, ciudad e intereses.</p>
+      <div class="hearts" id="hearts">
+        <svg class="l" viewBox="0 0 100 100" aria-label="Tu media corazón"><g clip-path="url(#cl)"><use href="#heart"/></g></svg>
+        <svg class="r" viewBox="0 0 100 100" aria-hidden="true"><g clip-path="url(#cr)"><use href="#heart"/></g></svg>
+      </div>
+      <button class="btn main" id="halfBtn">Buscar mi otra mitad</button>
+      <div class="found" id="found"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Tu progreso</h2>
+      <p class="mute" id="homeProg"></p>
+      <div class="bar"><i id="homeBar"></i></div>
+      <div class="chips" style="margin-top:12px">
+        <button class="btn sm" data-nav="perfil">Completar perfil</button>
+        <button class="btn sm" data-nav="rositas">Ganar rositas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DESCUBRIR ================= -->
+  <section class="view" id="v-descubrir">
+    <h1>Descubrir</h1>
+    <div class="chips" role="group" aria-label="Intención" id="intents"></div>
+    <div class="card" style="margin:14px 0;padding:14px">
+      <div class="chips">
+        <button class="chip" id="fOnline" aria-pressed="false">En línea ahora</button>
+        <button class="chip" id="fNear" aria-pressed="false">Perfiles cerca</button>
+      </div>
+      <div id="nearBox" hidden>
+        <label for="km">Distancia máxima: <b id="kmV">25</b> km <span class="mute">(distancias aproximadas de demostración)</span></label>
+        <input type="range" id="km" min="2" max="300" value="25" style="width:100%;accent-color:#00f0ff">
+      </div>
+    </div>
+    <p class="mute" id="resN"></p>
+    <div class="grid" id="people"></div>
+  </section>
+
+  <!-- ================= CHAT DE EMOJIS ================= -->
+  <section class="view" id="v-chat">
+    <h1>Reto de 10 emojis</h1>
+    <p class="mute">Aquí no hay teclado: solo emojis. Envía 10 y descubre qué te responde <b id="chatWith">tu mitad</b>.</p>
+    <div class="card chat">
+      <div class="packs" id="packs"></div>
+      <div class="meter" id="meter" aria-label="Emojis enviados"></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="typing" id="typing"></div>
+      <div class="pad" id="pad"></div>
+      <button class="btn sm" id="chatReset" style="margin-top:10px">Nuevo reto</button>
+    </div>
+  </section>
+
+  <!-- ================= ROSITAS: datos & música ================= -->
+  <section class="view" id="v-rositas">
+    <div class="card" style="display:flex;align-items:center;gap:16px">
+      <svg width="54" height="54"><use href="#rose"/></svg>
+      <div><div class="big" id="rosesBig">0</div><div class="mute">rositas · sin valor en dinero</div></div>
+    </div>
+    <div class="stack" style="margin-top:14px">
+      <div class="card">
+        <h2>Datos & Música</h2>
+        <p class="mute">Cuéntanos qué escuchas. Se muestra en tu perfil y sirve para encontrar a tu mitad.</p>
+        <div class="row2">
+          <div><label for="mArtist">Artista favorito</label><input class="input" id="mArtist" maxlength="60" placeholder="Rosalía"></div>
+          <div><label for="mTrack">Canción del momento</label><input class="input" id="mTrack" maxlength="80" placeholder="Despechá"></div>
+        </div>
+        <label for="mGenre">Género</label>
+        <select id="mGenre"><option value="">Elige</option><option>Pop</option><option>Reguetón</option><option>Rock</option><option>Electrónica</option><option>Salsa / bachata</option><option>Indie</option><option>Hip hop</option><option>Clásica</option></select>
+        <div style="margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="btn main" id="mSave">Guardar música</button><span id="mState" class="done"></span></div>
+      </div>
+      <div class="card">
+        <h2>Micro-encuestas</h2>
+        <p class="mute">+3 rositas por cada una, solo la primera vez.</p>
+        <div id="surveys" class="stack"></div>
+      </div>
+      <div class="card">
+        <h2>Historial</h2>
+        <ul class="log" id="log"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PERFIL ================= -->
+  <section class="view" id="v-perfil">
+    <div class="cover" id="cover"><button class="btn sm" id="coverBtn">Cambiar portada</button></div>
+    <div class="avatar" id="avatar"><span id="avInit">?</span><button class="avbtn" id="avBtn">Cambiar</button></div>
+    <input type="file" id="fileAv" accept="image/*" hidden><input type="file" id="fileCover" accept="image/*" hidden><input type="file" id="fileGal" accept="image/*" multiple hidden>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Mis datos</h2>
+      <div class="row2">
+        <div><label for="pName">Nombre o alias</label><input class="input" id="pName" maxlength="30"></div>
+        <div><label for="pCity">Ciudad</label><input class="input" id="pCity" maxlength="60" list="cities"></div>
+      </div>
+      <datalist id="cities"><option>Madrid</option><option>Barcelona</option><option>Valencia</option><option>Sevilla</option><option>Bilbao</option><option>Málaga</option><option>Ciudad de México</option><option>Bogotá</option><option>Buenos Aires</option></datalist>
+      <label for="pSign">Signo zodiacal</label>
+      <select id="pSign"><option value="">Elige</option></select>
+      <label for="pBio">Biografía</label>
+      <textarea id="pBio" maxlength="500" placeholder="Algo que te defina, tus planes favoritos…"></textarea>
+      <div class="count" id="bioN">0 / 500</div>
+      <div class="row2">
+        <div><label for="pKids">¿Tienes hijos?</label><select id="pKids"><option value="">Prefiero no decir</option><option>No</option><option>Sí</option><option>Sí, viven conmigo</option></select></div>
+        <div><label for="pWant">¿Quieres hijos?</label><select id="pWant"><option value="">Prefiero no decir</option><option>Sí</option><option>No</option><option>Quizás</option></select></div>
+      </div>
+      <div style="margin-top:14px"><button class="btn main" id="pSave">Guardar perfil</button></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Galería <span class="mute" id="galN" style="font-size:15px"></span></h2>
+      <div class="bar"><i id="galBar"></i></div>
+      <ul class="rules">
+        <li>Cada foto nueva: <b>+5 rositas</b> · al llegar a 10 y a 20 fotos: <b>+20 extra</b></li>
+        <li>Máximo <b>30 fotos</b>. Borrar y volver a subir no da rositas otra vez.</li>
+        <li>Marca tus fotos <b>sin filtro</b> y elige <b>tu favorita</b> (solo una).</li>
+      </ul>
+      <div class="chips" style="margin:14px 0" id="galFilter">
+        <button class="chip" data-f="all" aria-pressed="true">Todas</button>
+        <button class="chip" data-f="nofilter" aria-pressed="false">Sin filtro</button>
+        <button class="chip" data-f="fav" aria-pressed="false">Mi favorita</button>
+      </div>
+      <div class="gal" id="gal"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Secciones">
+  <button data-nav="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Mitad</button>
+  <button data-nav="descubrir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Descubrir</button>
+  <button data-nav="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/></svg>Emojis</button>
+  <button data-nav="rositas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>Rositas</button>
+  <button data-nav="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
+</nav>
+
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* =====================================================================
+   DATOS Y PERSISTENCIA
+   Todo se guarda en localStorage con la clave "sc_proto_v1".
+   CONECTAR BACKEND: cada función de guardado o de premio indica la tabla/RPC real
+   de Supabase que la sustituye en su-corazon.vercel.app.
+   ===================================================================== */
+const KEY = "sc_proto_v1";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+
+const DEF = { roses: 0, log: [], profile: { name: "", city: "Madrid", sign: "", bio: "", kids: "", want: "", intent: "hoy" },
+  avatar: null, cover: null, photos: [], photosRewarded: 0, surveys: {}, music: null, half: null, chat: { pack: "base", msgs: [], sent: 0 } };
+let S;
+try { S = { ...structuredClone(DEF), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { S = structuredClone(DEF); }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch { toast("El navegador no tiene más espacio. Borra alguna foto."); return false; }
+}
+
+/* ---------- Rositas ----------
+   CONECTAR BACKEND: en la web real las rositas las da el servidor
+   (función _grant con topes diarios y tabla rose_transactions). Nunca desde el navegador. */
+function grant(n, why) {
+  if (!n) return;
+  S.roses += n; S.log.unshift({ n, why, t: Date.now() }); S.log = S.log.slice(0, 40);
+  save(); renderRoses(); toast(`+${n} rositas · ${why}`);
+}
+function renderRoses() {
+  $("rosesN").textContent = S.roses; $("rosesBig").textContent = S.roses;
+  $("log").innerHTML = S.log.length ? S.log.map((l) => `<li><span>${esc(l.why)}</span><b>+${l.n}</b></li>`).join("") : '<li><span class="mute">Aún no has ganado rositas.</span></li>';
+}
+const toast = (m) => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2600); };
+
+/* =====================================================================
+   PERFILES DE DEMOSTRACIÓN (ilustraciones, no personas reales)
+   CONECTAR BACKEND: RPC nearby_profiles / discover_profiles de Supabase.
+   ===================================================================== */
+const PEOPLE = [
+  ["Lucía", 29, "Valencia", "hoy", 3, true, ["Viajes", "Jazz"], "Pop", ["#ff3d8b", "#a855ff"]],
+  ["Marco", 33, "Madrid", "lejana", 6, false, ["Escalada", "Cocina"], "Rock", ["#00f0ff", "#2b5cff"]],
+  ["Sara", 31, "Sevilla", "amigos", 12, true, ["Danza", "Libros"], "Salsa / bachata", ["#ffb13d", "#ff3d8b"]],
+  ["Daniel", 27, "Bilbao", "hoy", 22, true, ["Surf", "Cine"], "Indie", ["#3dffa8", "#00a3ff"]],
+  ["Nora", 35, "Madrid", "lejana", 4, false, ["Yoga", "Vino"], "Electrónica", ["#a855ff", "#00f0ff"]],
+  ["Iván", 30, "Málaga", "amigos", 48, true, ["Fútbol", "Series"], "Reguetón", ["#ff5a7a", "#ffb13d"]],
+  ["Elena", 26, "Barcelona", "hoy", 9, true, ["Fotografía", "Teatro"], "Pop", ["#00f0ff", "#ff3d8b"]],
+  ["Hugo", 38, "Valencia", "lejana", 140, false, ["Senderismo", "Historia"], "Clásica", ["#2b5cff", "#a855ff"]],
+  ["Alba", 32, "Madrid", "amigos", 2, true, ["Pádel", "Brunch"], "Hip hop", ["#3dffa8", "#a855ff"]],
+  ["Leo", 29, "Sevilla", "hoy", 31, false, ["Música", "Moto"], "Rock", ["#ffb13d", "#00f0ff"]],
+].map(([name, age, city, intent, km, online, tags, genre, col], i) => ({ id: i + 1, name, age, city, intent, km, online, tags, genre, col }));
+
+// Ilustración de perfil: silueta con degradado neón (claramente no es una foto real)
+const art = (p) => `<svg viewBox="0 0 160 200" role="img" aria-label="Ilustración de ${esc(p.name)}"><defs><linearGradient id="a${p.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.col[0]}"/><stop offset="1" stop-color="${p.col[1]}"/></linearGradient></defs><rect width="160" height="200" fill="#0d1020"/><rect width="160" height="200" fill="url(#a${p.id})" opacity=".35"/><circle cx="80" cy="78" r="34" fill="url(#a${p.id})"/><path d="M22 200c6-46 30-70 58-70s52 24 58 70z" fill="url(#a${p.id})"/><text x="80" y="90" text-anchor="middle" font-family="Chakra Petch" font-size="30" font-weight="700" fill="#07070f">${esc(p.name[0])}</text></svg>`;
+
+/* =====================================================================
+   NAVEGACIÓN
+   ===================================================================== */
+const VIEWS = ["inicio", "descubrir", "chat", "rositas", "perfil"];
+function go(v) {
+  if (!VIEWS.includes(v)) v = "inicio";
+  VIEWS.forEach((x) => $("v-" + x).classList.toggle("on", x === v));
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.dataset.nav === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  if (location.hash !== "#" + v) try { history.replaceState(null, "", "#" + v); } catch {}
+  scrollTo({ top: 0 });
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-nav]"); if (b) go(b.dataset.nav); });
+$("rosesBtn").addEventListener("click", () => go("rositas"));
+addEventListener("hashchange", () => go(location.hash.slice(1)));
+
+/* =====================================================================
+   3) MITAD DE CORAZÓN · emparejamiento único del día
+   CONECTAR BACKEND: RPC "half_heart_match(uid)" que elija 1 perfil al día
+   por compatibilidad y lo guarde en una tabla daily_half (uid, fecha, otro_id).
+   ===================================================================== */
+function score(p) {
+  let s = 0;
+  if (p.intent === S.profile.intent) s += 5;
+  if (p.city.toLowerCase() === (S.profile.city || "").toLowerCase()) s += 3;
+  if (S.music && p.genre === S.music.genre) s += 3;
+  if (p.online) s += 1;
+  return s + (p.id * 7 % 5) / 10; // desempate estable
+}
+function showHalf(p, animate) {
+  const h = $("hearts"); h.classList.remove("search"); h.classList.add("join");
+  const f = $("found");
+  f.innerHTML = `<div style="width:84px;flex:none;border-radius:16px;overflow:hidden">${art(p)}</div>
+    <div><h3>${esc(p.name)}, ${p.age} · ${esc(p.city)}</h3><p class="mute" style="margin:0 0 8px">${p.online ? "En línea ahora · " : ""}a ${p.km} km · le gusta ${esc(p.genre)}</p>
+    <button class="btn sm main" data-chat="${p.id}">Empezar reto de emojis</button></div>`;
+  f.classList.add("on");
+  $("halfBtn").textContent = "Tu mitad de hoy ya está aquí";
+  $("halfBtn").disabled = true;
+  if (animate) toast("¡Tu corazón está completo!");
+  if (!S.chat.msgs.length && S.chat.with !== p.id) { S.chat.with = p.id; save(); renderChat(); }
+}
+$("halfBtn").addEventListener("click", () => {
+  const h = $("hearts"); h.classList.add("search"); $("halfBtn").disabled = true; $("halfBtn").textContent = "Buscando tu mitad…";
+  setTimeout(() => {
+    const best = [...PEOPLE].sort((a, b) => score(b) - score(a))[0];
+    S.half = { date: today(), id: best.id }; save();
+    showHalf(best, true);
+  }, 1400);
+});
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-chat]"); if (b) { startChat(+b.dataset.chat); go("chat"); } });
+
+/* =====================================================================
+   2) DESCUBRIR · intención, en línea y cercanía
+   ===================================================================== */
+const INTENTS = [["hoy", "Citas para hoy"], ["lejana", "Citas lejanas"], ["amigos", "Solo amigos"]];
+let fOnline = false, fNear = false;
+$("intents").innerHTML = INTENTS.map(([id, t]) => `<button class="chip" data-intent="${id}">${t}</button>`).join("");
+function renderPeople() {
+  document.querySelectorAll("[data-intent]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.intent === S.profile.intent));
+  const km = +$("km").value; $("kmV").textContent = km;
+  const list = PEOPLE.filter((p) => p.intent === S.profile.intent && (!fOnline || p.online) && (!fNear || p.km <= km))
+    .sort((a, b) => (b.online - a.online) || a.km - b.km);
+  $("resN").textContent = `${list.length} ${list.length === 1 ? "persona" : "personas"} · ${INTENTS.find((i) => i[0] === S.profile.intent)[1].toLowerCase()}`;
+  $("people").innerHTML = list.length ? list.map((p) => `<article class="person">
+      <div class="ph">${art(p)}<span class="online ${p.online ? "" : "off"}"><i></i>${p.online ? "En línea ahora" : "Desconectado"}</span><span class="dist">${p.km} km</span></div>
+      <div class="info"><b>${esc(p.name)}, ${p.age}</b><div class="mute" style="font-size:14px">${esc(p.city)} · ${esc(p.genre)}</div>${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+      <div class="act"><button class="btn sm" data-like="${p.id}" aria-label="Me gusta ${esc(p.name)}"><svg width="18" height="18"><use href="#heart"/></svg></button><button class="btn sm" data-chat="${p.id}">Emojis</button></div>
+    </article>`).join("") : '<div class="empty">No hay personas con estos filtros. Amplía la distancia o quita «En línea ahora».</div>';
+}
+document.addEventListener("click", (e) => {
+  const i = e.target.closest("[data-intent]"); if (i) { S.profile.intent = i.dataset.intent; save(); renderPeople(); }
+  const l = e.target.closest("[data-like]"); if (l) { l.disabled = true; toast("Le has enviado un corazón"); /* CONECTAR BACKEND: rpc like_profile(target) */ }
+});
+$("fOnline").addEventListener("click", (e) => { fOnline = !fOnline; e.currentTarget.setAttribute("aria-pressed", fOnline); renderPeople(); });
+$("fNear").addEventListener("click", (e) => { fNear = !fNear; e.currentTarget.setAttribute("aria-pressed", fNear); $("nearBox").hidden = !fNear; renderPeople(); });
+$("km").addEventListener("input", renderPeople);
+
+/* =====================================================================
+   4) CHAT SOLO CON EMOJIS · reto de 10
+   EMOJI_PACK es extensible: añade packs con { nombre, emojis[10], precio }.
+   ===================================================================== */
+const EMOJI_PACK = {
+  base:   { name: "Básico",     emojis: ["😊", "😂", "😍", "🥰", "😉", "🔥", "✨", "🙈", "🤔", "👋"] },
+  amor:   { name: "Amor",       emojis: ["❤️", "💘", "💋", "🌹", "💌", "🫶", "😘", "💞", "🥂", "🌙"], locked: true },
+  planes: { name: "Planes",     emojis: ["☕", "🍕", "🎬", "🎶", "🏖️", "🚲", "🍷", "🎮", "📚", "🌮"], locked: true },
+};
+const REPLIES = ["🥰", "😂", "🔥", "😉", "✨", "🙈", "😍", "🫶"];
+let partner = null;
+
+/* Gancho para el envío real.
+   CONECTAR BACKEND (tiempo real): sustituir send() por
+     supabase.from("messages").insert({ conversation_id, body: emoji, kind: "emoji" })
+   y escuchar respuestas con supabase.channel("conv:"+id).on("postgres_changes", …) o un WebSocket. */
+const ChatTransport = {
+  send(emoji) { /* aquí iría la llamada real */ return Promise.resolve(); },
+  onTenEmojis(cb) { this._ten = cb; },
+};
+ChatTransport.onTenEmojis(() => {
+  $("typing").textContent = `${partner.name} está eligiendo un emoji…`;
+  setTimeout(() => {
+    $("typing").textContent = "";
+    const r = REPLIES[Math.floor(Math.random() * REPLIES.length)];
+    S.chat.msgs.push({ me: false, e: r, t: Date.now() }); save(); renderChat();
+    grant(10, "Reto de 10 emojis completado");
+  }, 1500);
+});
+
+function startChat(id) {
+  const p = PEOPLE.find((x) => x.id === id) || PEOPLE[0];
+  if (S.chat.with !== p.id) S.chat = { pack: "base", msgs: [], sent: 0, with: p.id };
+  save(); renderChat();
+}
+function renderChat() {
+  partner = PEOPLE.find((x) => x.id === S.chat.with) || PEOPLE.find((x) => x.id === S.half?.id) || PEOPLE[0];
+  S.chat.with = partner.id;
+  $("chatWith").textContent = partner.name;
+  $("packs").innerHTML = Object.entries(EMOJI_PACK).map(([k, p]) => `<button class="chip" data-pack="${k}" aria-pressed="${S.chat.pack === k}" ${p.locked ? 'title="Se desbloquea al completar el reto"' : ""}>${p.name}${p.locked && !S.chat.unlocked ? " · bloqueado" : ""}</button>`).join("");
+  const pack = EMOJI_PACK[S.chat.pack];
+  const locked = pack.locked && !S.chat.unlocked;
+  $("pad").innerHTML = pack.emojis.map((e) => `<button data-emoji="${e}" aria-label="Enviar ${e}" ${locked || S.chat.sent >= 10 ? "disabled" : ""}>${e}</button>`).join("");
+  $("meter").innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < S.chat.sent ? "on" : ""}"></i>`).join("");
+  $("msgs").innerHTML = S.chat.msgs.length ? S.chat.msgs.map((m) => `<div class="msg ${m.me ? "me" : ""}">${esc(m.e)}<small>${m.me ? "Tú" : esc(partner.name)}</small></div>`).join("")
+    : `<p class="mute" style="margin:auto;text-align:center">Saluda a ${esc(partner.name)} solo con emojis. Llevas 0 de 10.</p>`;
+  $("msgs").scrollTop = 1e6;
+  if (locked) $("typing").textContent = "Completa el reto de 10 para desbloquear este pack.";
+  else if (S.chat.sent >= 10 && !$("typing").textContent) $("typing").textContent = "¡Reto completado! Pulsa «Nuevo reto» para jugar otra vez.";
+}
+document.addEventListener("click", async (e) => {
+  const k = e.target.closest("[data-pack]"); if (k) { S.chat.pack = k.dataset.pack; $("typing").textContent = ""; save(); renderChat(); return; }
+  const b = e.target.closest("[data-emoji]"); if (!b || S.chat.sent >= 10) return;
+  await ChatTransport.send(b.dataset.emoji);
+  S.chat.msgs.push({ me: true, e: b.dataset.emoji, t: Date.now() }); S.chat.sent++;
+  if (S.chat.sent === 10) { S.chat.unlocked = true; save(); renderChat(); ChatTransport._ten?.(); } else { save(); renderChat(); }
+});
+$("chatReset").addEventListener("click", () => { S.chat = { ...S.chat, msgs: [], sent: 0 }; $("typing").textContent = ""; save(); renderChat(); });
+
+/* =====================================================================
+   5) DATOS & MÚSICA · rositas extra
+   CONECTAR BACKEND: profiles.music (jsonb) + reward_tasks "music" y "survey_*" (una vez).
+   ===================================================================== */
+const SURVEYS = [
+  { id: "plan", q: "¿Tu primera cita ideal?", a: ["Café tranquilo", "Concierto", "Paseo al aire libre", "Cena"] },
+  { id: "dia", q: "¿Mañanas o noches?", a: ["Madrugo", "Noctámbulo", "Depende del día"] },
+  { id: "msg", q: "¿Cómo prefieres hablar al principio?", a: ["Mensajes", "Audios", "Llamada", "En persona"] },
+  { id: "viaje", q: "¿Playa o montaña?", a: ["Playa", "Montaña", "Ciudad", "Todo"] },
+];
+function renderSurveys() {
+  $("surveys").innerHTML = SURVEYS.map((s) => `<div><h3>${esc(s.q)}</h3><div class="chips">${s.a.map((a) => `<button class="chip" data-sv="${s.id}" data-a="${esc(a)}" aria-pressed="${S.surveys[s.id] === a}">${esc(a)}</button>`).join("")}</div>${S.surveys[s.id] ? '<div class="done" style="margin-top:6px">Respondida · +3 rositas</div>' : ""}</div>`).join("");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-sv]"); if (!b) return;
+  const first = !(b.dataset.sv in S.surveys);
+  S.surveys[b.dataset.sv] = b.dataset.a; save(); renderSurveys();
+  if (first) grant(3, "Micro-encuesta respondida"); else toast("Respuesta cambiada");
+});
+function renderMusic() {
+  const m = S.music || {};
+  $("mArtist").value = m.artist || ""; $("mTrack").value = m.track || ""; $("mGenre").value = m.genre || "";
+  $("mState").textContent = S.music ? "Guardado en tu perfil" : "+10 rositas la primera vez";
+}
+$("mSave").addEventListener("click", () => {
+  const m = { artist: $("mArtist").value.trim(), track: $("mTrack").value.trim(), genre: $("mGenre").value };
+  if (!m.artist && !m.track && !m.genre) { toast("Escribe al menos un artista, canción o género"); return; }
+  const first = !S.music; S.music = m; save(); renderMusic(); renderHome();
+  if (first) grant(10, "Gusto musical guardado"); else toast("Música actualizada");
+});
+
+/* =====================================================================
+   1) PERFIL Y GALERÍA (hasta 30 fotos)
+   Las fotos se reducen a 480 px en el navegador para que quepan en localStorage.
+   CONECTAR BACKEND: subir a Supabase Storage (bucket "profile-photos"),
+   tabla profile_photos (path, position, is_main, no_filter, is_favorite),
+   y profiles.cover_path para la portada.
+   ===================================================================== */
+const MAX = 30;
+const SIGNS = ["Aries", "Tauro", "Géminis", "Cáncer", "Leo", "Virgo", "Libra", "Escorpio", "Sagitario", "Capricornio", "Acuario", "Piscis"];
+$("pSign").innerHTML += SIGNS.map((s) => `<option>${s}</option>`).join("");
+let galFilter = "all";
+
+function shrink(file, size = 480) {
+  return new Promise((ok, ko) => {
+    if (!file.type.startsWith("image/")) return ko(new Error("No es una imagen"));
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const r = Math.min(1, size / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ok(c.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error("No se pudo leer")); };
+    img.src = url;
+  });
+}
+function photoReward(before, after) {
+  // Solo se premian fotos por encima del máximo alcanzado: borrar y volver a subir no suma.
+  let n = 0;
+  for (let k = before + 1; k <= after; k++) { if (k > S.photosRewarded) { n += 5; if (k === 10 || k === 20) n += 20; } }
+  S.photosRewarded = Math.max(S.photosRewarded, after);
+  return n;
+}
+function renderProfile() {
+  const p = S.profile;
+  $("pName").value = p.name; $("pCity").value = p.city; $("pSign").value = p.sign; $("pBio").value = p.bio; $("pKids").value = p.kids; $("pWant").value = p.want;
+  bioCount();
+  $("avatar").querySelector("img")?.remove(); $("cover").querySelector("img")?.remove();
+  $("avInit").hidden = !!S.avatar; $("avInit").textContent = (p.name || "?")[0].toUpperCase();
+  if (S.avatar) $("avatar").insertAdjacentHTML("afterbegin", `<img src="${S.avatar}" alt="Tu foto de perfil">`);
+  if (S.cover) $("cover").insertAdjacentHTML("afterbegin", `<img src="${S.cover}" alt="Tu portada">`);
+  renderGallery();
+}
+function renderGallery() {
+  const n = S.photos.length;
+  $("galN").textContent = `${n} / ${MAX}`;
+  $("galBar").style.width = (n / MAX * 100) + "%";
+  document.querySelectorAll("#galFilter .chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.f === galFilter));
+  const list = S.photos.filter((f) => galFilter === "all" || (galFilter === "nofilter" ? f.nofilter : f.fav));
+  const add = galFilter === "all" && n < MAX ? `<button class="slot add" id="galAdd" aria-label="Añadir fotos">+</button>` : "";
+  const empties = galFilter === "all" ? Array.from({ length: Math.max(0, Math.min(MAX, 12) - n - 1) }, () => '<div class="slot" aria-hidden="true"></div>').join("") : "";
+  $("gal").innerHTML = list.map((f) => `<div class="slot">
+      <img src="${f.src}" alt="Foto de tu galería">
+      <div class="badges">${f.nofilter ? "<span>Sin filtro</span>" : ""}${f.fav ? "<span>Favorita</span>" : ""}</div>
+      <div class="tools">
+        <button data-nf="${f.id}" aria-pressed="${!!f.nofilter}" aria-label="Foto sin filtro" title="Foto sin filtro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M3 12h2M19 12h2M12 3v2M12 19v2"/></svg></button>
+        <button data-fav="${f.id}" aria-pressed="${!!f.fav}" aria-label="Mi foto favorita" title="Mi foto favorita"><svg viewBox="0 0 24 24" fill="${f.fav ? "#ffd24a" : "none"}" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
+        <button data-del="${f.id}" aria-label="Eliminar foto" title="Eliminar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+      </div></div>`).join("") + add + empties || '<div class="empty" style="grid-column:1/-1">Ninguna foto con esa marca todavía.</div>';
+  renderHome();
+}
+function bioCount() { const n = $("pBio").value.length; $("bioN").textContent = `${n} / 500`; $("bioN").classList.toggle("max", n >= 500); }
+$("pBio").addEventListener("input", (e) => { if (e.target.value.length > 500) e.target.value = e.target.value.slice(0, 500); bioCount(); });
+$("pSave").addEventListener("click", () => {
+  const before = filled();
+  Object.assign(S.profile, { name: $("pName").value.trim(), city: $("pCity").value.trim(), sign: $("pSign").value, bio: $("pBio").value.slice(0, 500), kids: $("pKids").value, want: $("pWant").value });
+  /* CONECTAR BACKEND: supabase.from("profiles").update({ display_name, city, zodiac, bio, has_kids, wants_kids }).eq("id", uid) */
+  save(); renderProfile();
+  const gained = Math.max(0, filled() - Math.max(before, S.fieldsRewarded || 0));
+  if (gained) { S.fieldsRewarded = filled(); grant(gained * 2, "Perfil completado"); } else toast("Perfil guardado");
+});
+function filled() { const p = S.profile; return [p.name, p.city, p.sign, p.bio.length >= 40, p.kids, p.want].filter(Boolean).length; }
+
+$("avBtn").addEventListener("click", () => $("fileAv").click());
+$("coverBtn").addEventListener("click", () => $("fileCover").click());
+$("fileAv").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; try { const first = !S.avatar; S.avatar = await shrink(f, 360); if (save()) { renderProfile(); first ? grant(5, "Foto de perfil") : toast("Foto de perfil cambiada"); } } catch (er) { toast(er.message); } e.target.value = ""; });
+$("fileCover").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; try { const first = !S.cover; S.cover = await shrink(f, 900); if (save()) { renderProfile(); first ? grant(5, "Portada del perfil") : toast("Portada cambiada"); } } catch (er) { toast(er.message); } e.target.value = ""; });
+$("fileGal").addEventListener("change", async (e) => {
+  const files = [...e.target.files].slice(0, MAX - S.photos.length); e.target.value = "";
+  if (!files.length) { toast("Ya tienes 30 fotos, el máximo"); return; }
+  const before = S.photos.length;
+  for (const f of files) {
+    try { S.photos.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), src: await shrink(f), nofilter: false, fav: false }); }
+    catch { toast("Una de las fotos no se pudo leer"); }
+    if (!save()) { S.photos.pop(); break; }
+  }
+  const n = photoReward(before, S.photos.length); save(); renderGallery();
+  if (n) grant(n, `${S.photos.length - before} ${S.photos.length - before === 1 ? "foto nueva" : "fotos nuevas"} en la galería`);
+});
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#galAdd")) return $("fileGal").click();
+  const fl = e.target.closest("#galFilter .chip"); if (fl) { galFilter = fl.dataset.f; renderGallery(); return; }
+  const nf = e.target.closest("[data-nf]"); if (nf) { const f = S.photos.find((x) => x.id === nf.dataset.nf); f.nofilter = !f.nofilter; save(); renderGallery(); return; }
+  const fv = e.target.closest("[data-fav]"); if (fv) { S.photos.forEach((x) => x.fav = x.id === fv.dataset.fav ? !x.fav : false); save(); renderGallery(); return; }
+  const d = e.target.closest("[data-del]"); if (d) { S.photos = S.photos.filter((x) => x.id !== d.dataset.del); save(); renderGallery(); toast("Foto eliminada"); }
+});
+
+/* ---------- Progreso en Inicio ---------- */
+function renderHome() {
+  const parts = [filled() / 6, Math.min(S.photos.length, 10) / 10, S.music ? 1 : 0, Object.keys(S.surveys).length / SURVEYS.length];
+  const pct = Math.round(parts.reduce((a, b) => a + b, 0) / parts.length * 100);
+  $("homeBar").style.width = pct + "%";
+  $("homeProg").textContent = `Tu perfil está al ${pct} %. Cuanto más completo, mejor encontramos tu mitad.`;
+}
+
+/* ---------- Arranque ---------- */
+renderRoses(); renderPeople(); renderSurveys(); renderMusic(); renderProfile(); renderChat(); renderHome();
+if (S.half && S.half.date === today()) showHalf(PEOPLE.find((p) => p.id === S.half.id), false);
+go(location.hash.slice(1) || "inicio");
+if (!S.log.length) grant(50, "Regalo de bienvenida");
+
+addEventListener("claude:export", (e) => e.detail.setRows("#people", PEOPLE.map((p) => ({ Nombre: p.name, Edad: p.age, Ciudad: p.city, Intención: p.intent, "Distancia km": p.km, "En línea": p.online ? "Sí" : "No" }))));
+}
+</script>
+</body>
+</html>
