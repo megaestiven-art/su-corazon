@@ -4,7 +4,8 @@ const DEFAULT_URL = "https://zjwrhcmffofewujhgbnp.supabase.co";
 const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
 // En local se usa http://127.0.0.1:54321; si la variable no es una dirección, se usa la del proyecto en la nube
 export const SUPABASE_URL = rawUrl && /^https?:\/\//.test(rawUrl) ? rawUrl : DEFAULT_URL;
-export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!.trim();
+// Si falta, no se rompe el arranque (middleware); el cliente avisará al usar Supabase.
+export const SUPABASE_ANON_KEY = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
 
 /** Clave secreta de servidor; solo se acepta si de verdad es secreta. */
 export function serviceKey(): string {
