@@ -43,10 +43,10 @@ function LoginTab({ next }: { next: string }) {
   if (withCode) return (<><EmailCode mode="login" /><button type="button" onClick={() => setWithCode(false)} className="mt-3 min-h-11 w-full text-sm text-cyan-300">Entrar con mi contraseña</button></>);
   return (
     <form action={action} className="space-y-4">
-      <div><h1 className="font-display text-3xl font-semibold">Bienvenido de nuevo</h1><p className="mt-1 text-sm text-ink/60">Entra con tu correo y tu contraseña.</p></div>
+      <div><h1 className="font-display text-3xl font-semibold">Bienvenido de nuevo</h1><p className="mt-1 text-sm text-ink/60">Entra con tu correo o tu móvil y tu contraseña.</p></div>
       {state?.error && <Alert>{state.error}</Alert>}
       <input type="hidden" name="next" value={next} />
-      <div><label className="label" htmlFor="email">Correo electrónico</label><input className="input" id="email" name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={state?.fields?.email} /></div>
+      <div><label className="label" htmlFor="email">Correo o móvil</label><input className="input" id="email" name="email" type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" required placeholder="tu@correo.com o +34 612 345 678" defaultValue={state?.fields?.email} /></div>
       <div>
         <div className="flex items-center justify-between"><label className="label" htmlFor="password">Contraseña</label><Link href="/recuperar" className="mb-1 text-xs text-cyan-300 hover:underline">¿La has olvidado?</Link></div>
         <input className="input" id="password" name="password" type="password" autoComplete="current-password" required />
@@ -175,9 +175,24 @@ function CodeInput() {
   const [v, setV] = useState("");
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => { ref.current?.focus(); }, []);
+  // Al completar las 6 cifras (escritas o pegadas desde el mensaje) se envía solo
+  function set(raw: string) {
+    const d = raw.replace(/\D/g, "").slice(0, 6);
+    setV(d);
+    if (d.length === 6) setTimeout(() => ref.current?.form?.requestSubmit(), 50);
+  }
+  // Android/Chrome: lee el código del SMS automáticamente (Web OTP).
+  // El SMS debe terminar en: @su-corazon.vercel.app #123456   (en iPhone basta con autoComplete="one-time-code")
+  useEffect(() => {
+    if (!("OTPCredential" in window)) return;
+    const ac = new AbortController();
+    (navigator.credentials.get as (o: unknown) => Promise<{ code?: string } | null>)({ otp: { transport: ["sms"] }, signal: ac.signal })
+      .then((c) => { if (c?.code) set(c.code); }).catch(() => {});
+    return () => ac.abort();
+  }, []);
   return (
     <div className="relative" onClick={() => ref.current?.focus()}>
-      <input ref={ref} name="token" value={v} onChange={(e) => setV(e.target.value.replace(/\D/g, "").slice(0, 6))}
+      <input ref={ref} name="token" value={v} onChange={(e) => set(e.target.value)}
         inputMode="numeric" autoComplete="one-time-code" aria-label="Código de 6 cifras" maxLength={6}
         className="absolute inset-0 h-full w-full opacity-0" />
       <div className="grid grid-cols-6 gap-2" aria-hidden>
@@ -185,6 +200,7 @@ function CodeInput() {
           <div key={i} className={`grid h-14 place-items-center rounded-xl border font-display text-2xl ${i === v.length ? "border-cyan-300 shadow-[0_0_0_3px_rgb(0_240_255/.16)]" : "border-white/15"} bg-black/40`}>{v[i] ?? ""}</div>
         ))}
       </div>
+      <p className="mt-2 text-center text-xs text-ink/50">En el iPhone toca el código que aparece sobre el teclado: se rellena y entra solo.</p>
     </div>
   );
 }

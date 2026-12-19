@@ -16,5 +16,10 @@ export async function GET(request: NextRequest) {
   if (code) ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
   else if (tokenHash && type) ok = !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;
 
+  if (ok && next === "/inicio") {
+    // quien entra con enlace o código por primera vez puede guardar una contraseña para la próxima vez
+    const { data } = await supabase.auth.getUser();
+    if (data.user && !data.user.user_metadata?.has_password) next = "/restablecer?primera=1";
+  }
   return NextResponse.redirect(new URL(ok ? next : "/login?error=enlace", url.origin));
 }

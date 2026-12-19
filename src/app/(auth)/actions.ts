@@ -51,7 +51,7 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
       emailRedirectTo: `${await origin()}/auth/callback?next=/bienvenida`,
       data: {
         display_name: d.display_name, birthdate: d.birthdate, city: city.name, city_lat: city.lat, city_lon: city.lon,
-        gender: d.gender ?? "", seeking: d.seeking, relationship_goal: d.relationship_goal,
+        gender: d.gender ?? "", seeking: d.seeking, relationship_goal: d.relationship_goal, has_password: true,
       },
     },
   });
@@ -84,7 +84,7 @@ export async function quickSignUp(_: FormState, fd: FormData): Promise<FormState
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email, password,
-    options: { emailRedirectTo: `${await origin()}/auth/callback?next=/bienvenida`, data: alias.length >= 2 ? { display_name: alias } : {} },
+    options: { emailRedirectTo: `${await origin()}/auth/callback?next=/bienvenida`, data: alias.length >= 2 ? { display_name: alias, has_password: true } : { has_password: true } },
   });
   if (error) {
     if (/already|registered|exists/i.test(error.message)) return { error: "Ya existe una cuenta con ese correo. Entra desde la pestaña «Entrar».", fields };
@@ -102,16 +102,23 @@ export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   const password = String(fd.get("password") ?? "");
   const next = String(fd.get("next") ?? "/inicio");
-  if (!email || !password) return { error: "Escribe tu correo y contraseña", fields: { email } };
+  if (!email || !password) return { error: "Escribe tu correo o teléfono y tu contraseña", fields: { email } };
   const ip = await clientIp();
   const wait = await loginBlockedFor(email, ip);
   if (wait) return { error: `Demasiados intentos fallidos. Vuelve a intentarlo en ${wait} minutos.`, fields: { email } };
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  // se puede entrar con el correo o con el número de móvil (con prefijo, p. ej. +34 612 345 678)
+  const digits = email.replace(/[\s().-]/g, "");
+  const isPhone = /^\+?\d{8,15}$/.test(digits);
+  const phone = isPhone ? (digits.startsWith("+") ? digits : `+${digits}`) : "";
+  const { error } = isPhone
+    ? await supabase.auth.signInWithPassword({ phone, password })
+    : await supabase.auth.signInWithPassword({ email, password });
   await recordLogin(email, ip, !error);
   if (error) {
+    if (isPhone && /phone.*disabled|provider_disabled/i.test(error.message + (error.code ?? ""))) return { error: "El acceso con móvil todavía no está activado. Entra con tu correo.", fields: { email } };
     if (/not confirmed/i.test(error.message)) return { error: "Confirma tu correo antes de entrar. Revisa tu bandeja de entrada.", fields: { email } };
-    return { error: "Correo o contraseña incorrectos", fields: { email } };
+    return { error: "Correo/teléfono o contraseña incorrectos", fields: { email } };
   }
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/inicio");
 }
@@ -131,7 +138,7 @@ export async function updatePassword(_: FormState, fd: FormData): Promise<FormSt
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) return { error: "El enlace ha caducado. Solicita uno nuevo." };
-  const { error } = await supabase.auth.updateUser({ password: p });
+  const { error } = await supabase.auth.updateUser({ password: p, data: { has_password: true } });
   if (error) return { error: /different/i.test(error.message) ? "La nueva contraseña debe ser distinta de la anterior" : "No se pudo cambiar la contraseña" };
   redirect("/inicio?pw=ok");
 }
@@ -187,9 +194,10 @@ export async function verifyEmailCode(_: CodeState, fd: FormData): Promise<CodeS
   const token = String(fd.get("token") ?? "").replace(/\D/g, "");
   if (token.length < 6) return { step: "code", email, error: "Escribe el código completo." };
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+  const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
   if (error) return { step: "code", email, error: "Código incorrecto o caducado. Pide uno nuevo si hace falta." };
-  redirect("/inicio");
+  // la primera vez se propone guardar una contraseña para entrar luego sin código
+  redirect(data.user?.user_metadata?.has_password ? "/inicio" : "/restablecer?primera=1");
 }
 
 const phoneRe = /^\+[1-9]\d{7,14}$/;
@@ -212,7 +220,7 @@ export async function verifyPhoneCode(_: CodeState, fd: FormData): Promise<CodeS
   const token = String(fd.get("token") ?? "").replace(/\D/g, "");
   if (token.length < 6) return { step: "code", phone, error: "Escribe las 6 cifras." };
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
+  const { data, error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
   if (error) return { step: "code", phone, error: "Código incorrecto o caducado." };
-  redirect("/inicio");
+  redirect(data.user?.user_metadata?.has_password ? "/inicio" : "/restablecer?primera=1");
 }
