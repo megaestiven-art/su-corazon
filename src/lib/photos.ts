@@ -1,5 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+/** Zona horaria fija: el servidor (Vercel, UTC) y el navegador deben formatear igual para no romper la hidratación. */
+export const TZ = "Europe/Madrid";
+
 const TTL = 60 * 60; // 1 hora: las URLs firmadas caducan, las fotos nunca son públicas
 
 /** Firma rutas del bucket privado y devuelve un mapa ruta -> URL temporal. */
@@ -22,5 +25,5 @@ export function timeAgo(iso: string) {
   const m = Math.round(s / 60); if (m < 60) return `hace ${m} min`;
   const h = Math.round(m / 60); if (h < 24) return `hace ${h} h`;
   const d = Math.round(h / 24); if (d < 7) return `hace ${d} d`;
-  return new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+  return new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short", timeZone: TZ });
 }

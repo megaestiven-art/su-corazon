@@ -127,7 +127,7 @@ export function Rositas({ initial, challenges: ch0, videosEnabled, costs }: { in
           <ul className="mt-3 divide-y divide-rose-50 overflow-hidden rounded-3xl bg-white shadow-sm" data-testid="rose-history">
             {d.history.map((h, i) => (
               <li key={i} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                <div><p>{h.description}</p><p className="text-xs text-ink/45">{timeAgo(h.created_at)}</p></div>
+                <div><p>{h.description}</p><p suppressHydrationWarning className="text-xs text-ink/45">{timeAgo(h.created_at)}</p></div>
                 <div className="text-right"><p className={`font-bold ${h.amount > 0 ? "text-emerald-600" : "text-rose-600"}`}>{h.amount > 0 ? "+" : ""}{h.amount}</p><p className="text-[11px] text-ink/40">saldo {h.balance_after}</p></div>
               </li>
             ))}
