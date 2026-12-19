@@ -96,3 +96,9 @@ body {
 .ring-pulse { animation: ring 1.6s ease-out infinite; }
 @keyframes ring { 0% { box-shadow: 0 0 0 0 rgb(227 0 27 / .45); } 100% { box-shadow: 0 0 0 22px rgb(227 0 27 / 0); } }
 @media (prefers-reduced-motion: reduce) { .celebrate-card { animation: none !important; } }
+
+/* App instalada en iPhone (barra de estado "black-translucent"):
+   la web se dibuja bajo la hora y la batería, así que reservamos ese hueco. */
+body { padding-top: env(safe-area-inset-top, 0px); }
+body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: env(safe-area-inset-top, 0px); background: #07070f; z-index: 100; pointer-events: none; }
+.sticky.top-0 { top: env(safe-area-inset-top, 0px); }

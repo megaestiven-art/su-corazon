@@ -14,10 +14,11 @@ export const metadata: Metadata = {
   openGraph: { type: "website", locale: site.locale, siteName: site.name, title: `${site.name} · ${site.tagline}`, description: site.description },
   twitter: { card: "summary_large_image", title: site.name, description: site.description },
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: site.name, statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: site.name, statusBarStyle: "black-translucent" },
+  other: { "mobile-web-app-capable": "yes" },
 };
 
-export const viewport: Viewport = { themeColor: "#e3001b", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#00f0ff", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
