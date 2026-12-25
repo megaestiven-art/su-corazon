@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: site.name, description: site.description },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: site.name, statusBarStyle: "black-translucent" },
+  verification: { google: "-n4vJrVLprJ6q9dv35IPZe9q8vun_BS__nbCEAoCGmA" },
   other: { "mobile-web-app-capable": "yes" },
 };
 
