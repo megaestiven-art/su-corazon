@@ -14,7 +14,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "telefono", label: "Teléfono" },
 ];
 
-export function AuthPanel({ initial, next = "/inicio", linkError = false, providers }: { initial: Tab; next?: string; linkError?: boolean; providers: Providers }) {
+export function AuthPanel({ initial, next = "/inicio", linkError = false, confirmed = false, providers }: { initial: Tab; next?: string; linkError?: boolean; confirmed?: boolean; providers: Providers }) {
   const [tab, setTab] = useState<Tab>(initial);
   return (
     <div className="card p-5 sm:p-7">
@@ -26,6 +26,7 @@ export function AuthPanel({ initial, next = "/inicio", linkError = false, provid
           </button>
         ))}
       </div>
+      {confirmed && tab === "entrar" && <div className="mb-4"><Alert kind="ok">Correo confirmado. Ya puedes iniciar sesión.</Alert></div>}
       {linkError && <div className="mb-4"><Alert>El enlace no es válido o ha caducado. Pide un código nuevo.</Alert></div>}
       <div key={tab} className="fade-in">
         {tab === "entrar" && <LoginTab next={next} />}

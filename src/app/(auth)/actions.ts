@@ -8,9 +8,15 @@ import { cities } from "@/config/site";
 
 export type FormState = { error?: string; ok?: string; fields?: Record<string, string> } | undefined;
 
+/** Dirección pública de la web para los enlaces de los correos. localhost solo se usa en desarrollo. */
 async function origin() {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
+  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(configured ?? "");
+  // En Vercel nunca se acepta localhost, aunque la variable se haya copiado de .env.example.
+  if (configured && !(process.env.VERCEL && isLocal)) return configured;
+  if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   const h = await headers();
-  return process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+  return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
 }
 
 function isAdult(date: string) {
@@ -48,7 +54,7 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
     email: d.email.toLowerCase(),
     password: d.password,
     options: {
-      emailRedirectTo: `${await origin()}/auth/callback?next=/bienvenida`,
+      emailRedirectTo: `${await origin()}/auth/callback?next=/login`,
       data: {
         display_name: d.display_name, birthdate: d.birthdate, city: city.name, city_lat: city.lat, city_lon: city.lon,
         gender: d.gender ?? "", seeking: d.seeking, relationship_goal: d.relationship_goal, has_password: true,
@@ -84,7 +90,7 @@ export async function quickSignUp(_: FormState, fd: FormData): Promise<FormState
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email, password,
-    options: { emailRedirectTo: `${await origin()}/auth/callback?next=/bienvenida`, data: alias.length >= 2 ? { display_name: alias, has_password: true } : { has_password: true } },
+    options: { emailRedirectTo: `${await origin()}/auth/callback?next=/login`, data: alias.length >= 2 ? { display_name: alias, has_password: true } : { has_password: true } },
   });
   if (error) {
     if (/already|registered|exists/i.test(error.message)) return { error: "Ya existe una cuenta con ese correo. Entra desde la pestaña «Entrar».", fields };
@@ -146,7 +152,7 @@ export async function updatePassword(_: FormState, fd: FormData): Promise<FormSt
 export async function resendConfirmation(_: FormState, fd: FormData): Promise<FormState> {
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   const supabase = await createClient();
-  await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${await origin()}/auth/callback?next=/bienvenida` } });
+  await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${await origin()}/auth/callback?next=/login` } });
   return { ok: "Si la cuenta está pendiente de confirmar, te hemos reenviado el correo." };
 }
 
