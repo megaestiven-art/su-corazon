@@ -87,13 +87,14 @@ export function PhoneVerify({ verified, phone }: { verified: boolean; phone: str
   );
 }
 
-export function PrivacyToggles({ me, visits, hidden }: { me: string; visits: boolean; hidden: boolean }) {
+export function PrivacyToggles({ me, visits, hidden, invisible }: { me: string; visits: boolean; hidden: boolean; invisible: boolean }) {
   const supabase = useMemo(() => createClient(), []);
   const { toast } = useAccount();
-  const [v, setV] = useState({ show_profile_visits: visits, hide_from_discovery: hidden });
+  const [v, setV] = useState({ show_profile_visits: visits, hide_from_discovery: hidden, invisible_mode: invisible });
   async function set(k: keyof typeof v, val: boolean) {
     setV((s) => ({ ...s, [k]: val }));
     const { error } = await supabase.from("profiles").update({ [k]: val }).eq("id", me);
+    if (error) setV((s) => ({ ...s, [k]: !val }));
     toast(error ? "No se pudo guardar" : "Preferencia guardada", error ? "error" : "ok");
   }
   const Row = ({ k, title, desc }: { k: keyof typeof v; title: string; desc: string }) => (
@@ -106,6 +107,7 @@ export function PrivacyToggles({ me, visits, hidden }: { me: string; visits: boo
   return (
     <section className="card divide-y divide-rose-50 p-6">
       <h2 className="pb-2 text-lg font-semibold">Privacidad y notificaciones</h2>
+      <Row k="invisible_mode" title="Modo invisible" desc="Nadie verá si estás en línea, activo o escribiendo. Sigues apareciendo en Descubrir y Encuentros, y tus mensajes se siguen marcando como leídos." />
       <Row k="show_profile_visits" title="Visitas al perfil" desc="Recibe un aviso cuando alguien visite tu perfil (y deja que otros lo sepan cuando visitas el suyo)." />
       <Row k="hide_from_discovery" title="Pausar mi perfil" desc="Dejas de aparecer en Descubrir. Tus conexiones y chats se mantienen." />
     </section>

@@ -13,6 +13,7 @@ El logotipo es un SVG original: un corazón grande con otro pequeño exactamente
 | Primeros pasos tras confirmar el correo (fotos y presentación) | `src/app/bienvenida` |
 | Descubrir: deslizar, Me gusta, pasar, favoritos, deshacer (Premium), destacar, filtros | `src/app/(app)/descubrir` |
 | Pantalla «¡TENÉIS UNA CONEXIÓN!» | `src/components/app/MatchModal.tsx` |
+| Encuentros: tarjetas con foto por cercanía (18–100 años) y citas (proponer, aceptar, cancelar) | `src/app/(app)/encuentros` |
 | Conexiones, quién te ha dado Me gusta (Premium), favoritos | `src/app/(app)/conexiones` |
 | Chat en tiempo real: leído, en línea, escribiendo, fotos difuminadas, bloquear y denunciar | `src/app/(app)/chat` |
 | Notificaciones con contador | `src/app/(app)/notificaciones` |

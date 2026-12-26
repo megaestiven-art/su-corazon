@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAccount } from "@/components/app/AccountProvider";
 import { Avatar } from "@/components/app/Avatar";
+import { DateDialog } from "@/components/app/DateDialog";
 import { ReportDialog } from "@/components/app/ReportDialog";
 import { HeartLogo } from "@/components/HeartLogo";
 import { IconBack, IconCheck, IconImage, IconMore, IconSend } from "@/components/app/Icons";
@@ -15,7 +16,7 @@ import type { Conversation, Message } from "@/lib/types";
 const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
 const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: TZ });
 
-export function ChatRoom({ me, conv, otherPhoto, initial }: { me: string; conv: Conversation; otherPhoto?: string; initial: Message[] }) {
+export function ChatRoom({ me, conv, invisible, otherPhoto, initial }: { me: string; conv: Conversation; invisible: boolean; otherPhoto?: string; initial: Message[] }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const { refresh, toast } = useAccount();
@@ -29,6 +30,7 @@ export function ChatRoom({ me, conv, otherPhoto, initial }: { me: string; conv: 
   const [live, setLive] = useState(false);
   const [menu, setMenu] = useState(false);
   const [report, setReport] = useState(false);
+  const [dating, setDating] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const chRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -65,10 +67,10 @@ export function ChatRoom({ me, conv, otherPhoto, initial }: { me: string; conv: 
         setTyping(true); if (typingTimer.current) clearTimeout(typingTimer.current);
         typingTimer.current = setTimeout(() => setTyping(false), 3000);
       })
-      .subscribe((status) => { setLive(status === "SUBSCRIBED"); if (status === "SUBSCRIBED") ch.track({ at: Date.now() }); });
+      .subscribe((status) => { setLive(status === "SUBSCRIBED"); if (status === "SUBSCRIBED" && !invisible) ch.track({ at: Date.now() }); });
     chRef.current = ch;
     return () => { supabase.removeChannel(ch); };
-  }, [supabase, conv.conversation_id, conv.other_last_active, me, merge, markRead]);
+  }, [supabase, conv.conversation_id, conv.other_last_active, me, invisible, merge, markRead]);
 
   // Respaldo: si el canal en tiempo real no está disponible, consulta la base de datos cada 4 s.
   useEffect(() => {
@@ -118,7 +120,7 @@ export function ChatRoom({ me, conv, otherPhoto, initial }: { me: string; conv: 
 
   function onType(v: string) {
     setText(v);
-    chRef.current?.send({ type: "broadcast", event: "typing", payload: { from: me } });
+    if (!invisible) chRef.current?.send({ type: "broadcast", event: "typing", payload: { from: me } });
   }
 
   async function block() {
@@ -147,6 +149,7 @@ export function ChatRoom({ me, conv, otherPhoto, initial }: { me: string; conv: 
           {menu && (
             <div className="card absolute right-0 z-20 mt-1 w-52 p-1.5 text-sm fade-in" onMouseLeave={() => setMenu(false)}>
               <Link href={`/u/${conv.other_id}`} className="block rounded-xl px-3 py-2 hover:bg-rose-50">Ver perfil</Link>
+              <button onClick={() => { setMenu(false); setDating(true); }} className="block w-full rounded-xl px-3 py-2 text-left hover:bg-rose-50">Proponer una cita</button>
               <button onClick={unmatch} className="block w-full rounded-xl px-3 py-2 text-left hover:bg-rose-50">Deshacer conexión</button>
               <button onClick={block} className="block w-full rounded-xl px-3 py-2 text-left hover:bg-rose-50">Bloquear</button>
               <button onClick={() => { setMenu(false); setReport(true); }} className="block w-full rounded-xl px-3 py-2 text-left text-rose-600 hover:bg-rose-50">Denunciar</button>
@@ -204,6 +207,7 @@ export function ChatRoom({ me, conv, otherPhoto, initial }: { me: string; conv: 
         <button type="submit" disabled={sending || !text.trim()} aria-label="Enviar" className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-rose-400 to-rose-600 text-white disabled:opacity-40"><IconSend size={20} /></button>
       </form>
 
+      {dating && <DateDialog targets={[{ conversationId: conv.conversation_id, name: conv.other_name }]} onClose={() => setDating(false)} onDone={() => { setDating(false); toast(`Propuesta enviada a ${conv.other_name}`); }} />}
       {report && <ReportDialog target={conv.other_id} name={conv.other_name} conversation={conv.conversation_id} onClose={() => setReport(false)} onDone={(b) => { setReport(false); toast("Denuncia enviada. Gracias por ayudarnos."); if (b) { router.replace("/chat"); router.refresh(); } }} />}
     </div>
   );

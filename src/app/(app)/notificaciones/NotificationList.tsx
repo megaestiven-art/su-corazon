@@ -17,6 +17,10 @@ function describe(n: Notif): { text: string; href: string } {
     case "like": return { text: "Alguien te ha dado Me gusta", href: "/conexiones?tab=me-gusta" };
     case "visit": return { text: `${who} ha visitado tu perfil`, href: n.actor_id ? `/u/${n.actor_id}` : "/perfil" };
     case "subscription": return { text: n.data.text ?? "Novedades en tu suscripción", href: "/ajustes#suscripcion" };
+    case "date": {
+      const text = { proposed: `${who} te propone una cita`, accepted: `${who} ha aceptado tu cita`, declined: `${who} no puede ir a la cita que propusiste`, cancelled: `${who} ha cancelado vuestra cita` }[n.data.event];
+      return { text: text ?? "Novedades en tus citas", href: "/encuentros?tab=citas" };
+    }
     case "verification": return { text: n.data.text ?? "Actualización de tu verificación", href: "/verificacion" };
     default: return { text: n.data.text ?? "Aviso de tu cuenta", href: "/ajustes" };
   }

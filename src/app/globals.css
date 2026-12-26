@@ -68,7 +68,8 @@ body {
 .float-heart { position: absolute; pointer-events: none; animation: float-up 1.1s ease-out forwards; }
 @keyframes float-up { from { opacity: 1; transform: translateY(0) scale(.6); } to { opacity: 0; transform: translateY(-120px) scale(1.2); } }
 
-.fade-in { animation: fade-in .45s ease both; }
+/* "backwards": al terminar no deja un contexto de apilamiento que esconda los diálogos tras la barra inferior */
+.fade-in { animation: fade-in .45s ease backwards; }
 @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .pop-in { animation: pop-in .5s cubic-bezier(.2, 1.4, .4, 1) both; }
 @keyframes pop-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }

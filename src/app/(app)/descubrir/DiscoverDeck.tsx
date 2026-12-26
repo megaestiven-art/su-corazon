@@ -220,7 +220,7 @@ function Filters({ me, adv, premium, onClose, onApply }: { me: Profile; adv: Adv
         <div className="mt-5 space-y-5">
           <div>
             <span className="label">Edad: {Math.min(ageMin, ageMax)} – {Math.max(ageMin, ageMax)}</span>
-            <div className="flex gap-3"><input aria-label="Edad mínima" type="range" min={18} max={99} value={ageMin} onChange={(e) => setAgeMin(+e.target.value)} className="w-full accent-rose-500" /><input aria-label="Edad máxima" type="range" min={18} max={99} value={ageMax} onChange={(e) => setAgeMax(+e.target.value)} className="w-full accent-rose-500" /></div>
+            <div className="flex gap-3"><input aria-label="Edad mínima" type="range" min={18} max={100} value={ageMin} onChange={(e) => setAgeMin(+e.target.value)} className="w-full accent-rose-500" /><input aria-label="Edad máxima" type="range" min={18} max={100} value={ageMax} onChange={(e) => setAgeMax(+e.target.value)} className="w-full accent-rose-500" /></div>
           </div>
           <div><span className="label">Distancia máxima: {dist >= 1000 ? "sin límite" : `${dist} km`}</span><input aria-label="Distancia" type="range" min={5} max={1000} step={5} value={dist} onChange={(e) => setDist(+e.target.value)} className="w-full accent-rose-500" /></div>
           <div><span className="label">Quiero ver</span><div className="flex flex-wrap gap-2">{(Object.keys(genders) as Gender[]).map((g) => (

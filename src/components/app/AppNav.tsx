@@ -3,16 +3,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HeartLogo } from "@/components/HeartLogo";
 import { useAccount } from "./AccountProvider";
-import { IconBell, IconChat, IconCompass, IconCrown, IconGame, IconHome, IconPin, IconRose, IconShield, IconUser } from "./Icons";
+import { IconBell, IconChat, IconCompass, IconCrown, IconGame, IconHome, IconPin, IconRose, IconShield, IconUser, IconUsers } from "./Icons";
 
 type I = { className?: string; size?: number };
-const items: { href: string; label: string; short: string; Icon: (p: I) => React.ReactNode; badge?: "messages"; also?: string[] }[] = [
+const items: { href: string; label: string; short: string; Icon: (p: I) => React.ReactNode; badge?: "messages"; also?: string[]; wideOnly?: boolean; mobileOnly?: boolean }[] = [
   { href: "/inicio", label: "Inicio", short: "Inicio", Icon: IconHome, also: ["/quieren-conocerte", "/conexiones", "/comunidad", "/ayuda", "/preguntas"] },
   { href: "/descubrir", label: "Descubrir", short: "Descubrir", Icon: IconCompass, also: ["/u"] },
+  { href: "/encuentros", label: "Encuentros", short: "Encuentros", Icon: IconUsers },
   { href: "/cerca", label: "Cerca de ti", short: "Cerca", Icon: IconPin },
   { href: "/chat", label: "Mensajes", short: "Mensajes", Icon: IconChat, badge: "messages" },
-  { href: "/juegos", label: "Juegos", short: "Juegos", Icon: IconGame, also: ["/voz"] },
-  { href: "/rositas", label: "Rositas", short: "Rositas", Icon: IconRose },
+  { href: "/juegos", label: "Juegos", short: "Juegos", Icon: IconGame, also: ["/voz"], wideOnly: true },
+  { href: "/rositas", label: "Rositas", short: "Rositas", Icon: IconRose, mobileOnly: true },
   { href: "/perfil", label: "Mi perfil", short: "Perfil", Icon: IconUser, also: ["/ajustes", "/verificacion", "/suscripcion"] },
 ];
 
@@ -53,9 +54,9 @@ export function AppNav() {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
           <Link href="/inicio" className="flex shrink-0 items-center gap-2"><HeartLogo size={32} animated /><span className="hidden font-display text-xl lg:inline">Su <span className="text-rose-600">Corazón</span></span></Link>
           <nav className="mx-auto flex items-center gap-0.5" aria-label="Navegación principal">
-            {items.map(({ href, label, short, Icon, badge, also }) => (
-              <Link key={href} href={href} aria-current={active(href, also) ? "page" : undefined} className={`relative flex items-center gap-1.5 rounded-full px-3 py-2 text-sm transition ${active(href, also) ? "bg-white font-semibold text-rose-600 shadow-sm" : "text-ink/70 hover:bg-white/70"}`}>
-                <span className="relative"><Icon size={18} /><Badge n={count(badge)} /></span><span className="hidden xl:inline">{label}</span><span className="xl:hidden">{short}</span>
+            {items.filter((x) => !x.mobileOnly).map(({ href, label, short, Icon, badge, also, wideOnly }) => (
+              <Link key={href} href={href} aria-label={label} title={label} aria-current={active(href, also) ? "page" : undefined} className={`relative items-center gap-1.5 rounded-full px-3 py-2 text-sm transition ${wideOnly ? "hidden xl:flex" : "flex"} ${active(href, also) ? "bg-white font-semibold text-rose-600 shadow-sm" : "text-ink/70 hover:bg-white/70"}`}>
+                <span className="relative"><Icon size={18} /><Badge n={count(badge)} /></span><span className="hidden lg:inline">{short}</span>
               </Link>
             ))}
           </nav>
@@ -64,7 +65,7 @@ export function AppNav() {
             <Bell />
             {summary?.is_admin && <Link href="/admin" aria-label="Administración" className="rounded-full p-2 text-ink/70 hover:bg-white"><IconShield size={19} /></Link>}
             <Link href="/suscripcion" aria-label={plan === "free" ? "Hazte Premium" : `Plan ${plan}`} className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold ${plan === "free" ? "bg-ink text-white" : "bg-gradient-to-r from-amber-200 to-rose-200 text-ink"}`}>
-              <IconCrown size={16} /><span className="hidden lg:inline">{plan === "free" ? "Premium" : plan.toUpperCase()}</span>
+              <IconCrown size={16} /><span className="hidden xl:inline">{plan === "free" ? "Premium" : plan.toUpperCase()}</span>
             </Link>
           </div>
         </div>
@@ -81,7 +82,7 @@ export function AppNav() {
       </header>
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-rose-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Navegación principal">
         <ul className="grid grid-cols-7">
-          {items.map(({ href, short, Icon, badge, also }) => (
+          {items.filter((x) => !x.wideOnly).map(({ href, short, Icon, badge, also }) => (
             <li key={href}>
               <Link href={href} className={`flex flex-col items-center gap-0.5 py-2 text-[10px] leading-tight ${active(href, also) ? "font-semibold text-rose-600" : "text-ink/55"}`} aria-current={active(href, also) ? "page" : undefined}>
                 <span className="relative"><Icon size={22} /><Badge n={count(badge)} /></span>{short}

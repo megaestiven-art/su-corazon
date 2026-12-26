@@ -41,6 +41,7 @@ export function AccountProvider({ me, initial, children }: { me: string; initial
         const n = p.new as { type: string; data?: { preview?: string } };
         if (n.type === "match") toast("¡Tenéis una nueva conexión!");
         else if (n.type === "like") toast("❤️ ¡Alguien quiere conocerte!");
+        else if (n.type === "date") toast("Tienes novedades en tus citas");
         else if (n.type === "game") toast("Te han invitado a jugar");
         else if (n.type === "comment") toast("Han respondido a tu comentario");
         else if (n.type === "message" && !location.pathname.startsWith("/chat/")) toast(`Nuevo mensaje: ${n.data?.preview ?? ""}`);

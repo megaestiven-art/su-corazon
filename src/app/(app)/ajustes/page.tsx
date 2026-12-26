@@ -41,7 +41,7 @@ export default async function Page() {
 
       <AccountForms email={user.email ?? ""} />
       <PhoneVerify verified={p!.phone_verified} phone={user.phone ?? ""} />
-      <PrivacyToggles me={user.id} visits={p!.show_profile_visits} hidden={p!.hide_from_discovery} />
+      <PrivacyToggles me={user.id} visits={p!.show_profile_visits} hidden={p!.hide_from_discovery} invisible={p!.invisible_mode} />
       <BlockedList me={user.id} list={(blocks ?? []).map((b) => ({ id: b.blocked_id, name: names.find((n) => n.id === b.blocked_id)?.display_name ?? "Usuario", at: b.created_at }))} />
 
       <section className="card p-6">
