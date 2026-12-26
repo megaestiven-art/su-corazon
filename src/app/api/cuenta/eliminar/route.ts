@@ -12,10 +12,16 @@ export async function POST(req: NextRequest) {
   const { confirm, password } = (await req.json().catch(() => ({}))) as { confirm?: string; password?: string };
   if (confirm !== "ELIMINAR") return NextResponse.json({ error: "Escribe ELIMINAR para confirmar" }, { status: 400 });
   // reautenticación: pide la contraseña de nuevo
-  const check = await supabase.auth.signInWithPassword({ email: u.user.email!, password: password ?? "" });
-  if (check.error) return NextResponse.json({ error: "Contraseña incorrecta" }, { status: 403 });
+  if (!u.user.email && !u.user.phone) return NextResponse.json({ error: "Escríbenos desde la página de contacto para eliminar tu cuenta" }, { status: 400 });
+  const check = await supabase.auth.signInWithPassword(
+    u.user.email ? { email: u.user.email, password: password ?? "" } : { phone: `+${u.user.phone!.replace(/^\+/, "")}`, password: password ?? "" });
+  if (check.error) return NextResponse.json({ error: u.user.user_metadata?.has_password ? "Contraseña incorrecta" : "Contraseña incorrecta. Si entras con código, crea antes una contraseña en Ajustes → Editar contraseña." }, { status: 403 });
 
-  const admin = createAdminClient();
+  let admin: ReturnType<typeof createAdminClient>;
+  try { admin = createAdminClient(); } catch (e) {
+    console.error("eliminar cuenta:", (e as Error).message);
+    return NextResponse.json({ error: "Ahora mismo no podemos eliminar la cuenta. Inténtalo más tarde." }, { status: 503 });
+  }
   const uid = u.user.id;
   if (stripeConfigured()) {
     const { data: subs } = await admin.from("subscriptions").select("stripe_subscription_id, status").eq("user_id", uid);

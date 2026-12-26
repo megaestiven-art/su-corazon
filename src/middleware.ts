@@ -27,21 +27,24 @@ async function guard(request: NextRequest) {
       },
     },
   });
+  // Al redirigir hay que copiar las cookies renovadas; si no, la sesión se pierde.
+  const redirectTo = (pathname: string, search = "") => {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname;
+    url.search = search;
+    const r = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => r.cookies.set(c));
+    return r;
+  };
   // refresca la sesión y la valida con el servidor de Auth
   const { data } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
   if (!data.user && PRIVATE.some((p) => path === p || path.startsWith(p.endsWith("/") ? p : p + "/"))) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.search = `?next=${encodeURIComponent(path)}`;
-    return NextResponse.redirect(url);
+    return redirectTo("/login", `?next=${encodeURIComponent(path)}`);
   }
   // con la sesión iniciada se entra directo a la app (también al abrir la app instalada, que empieza en "/")
   if (data.user && (path === "/" || path === "/login" || path === "/registro")) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/inicio";
-    url.search = "";
-    return NextResponse.redirect(url);
+    return redirectTo("/inicio");
   }
   return response;
 }

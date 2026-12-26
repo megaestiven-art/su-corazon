@@ -6,10 +6,11 @@ export function ContactForm() {
   const [err, setErr] = useState("");
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setState("sending");
-    const r = await fetch("/api/contacto", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))) });
+    const r = await fetch("/api/contacto", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
     const j = await r.json().catch(() => ({}));
-    if (r.ok) { setState("ok"); e.currentTarget.reset(); } else { setState("error"); setErr(j.error ?? "No se pudo enviar"); }
+    if (r.ok) { setState("ok"); } else { setState("error"); setErr(j.error ?? "No se pudo enviar"); }
   }
   if (state === "ok") return <p className="card p-8 text-center">¡Gracias! Hemos recibido tu mensaje y te responderemos lo antes posible.</p>;
   return (

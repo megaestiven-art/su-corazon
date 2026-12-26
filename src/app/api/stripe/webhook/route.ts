@@ -29,8 +29,12 @@ export async function POST(req: NextRequest) {
     const customer = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
     const userId = await userForCustomer(customer, sub.metadata?.user_id);
     if (!userId) return;
-    const plan = sub.metadata?.plan === "vip" ? "vip" : "premium";
     const item = sub.items?.data?.[0] as (Stripe.SubscriptionItem & { current_period_end?: number }) | undefined;
+    // El plan sale del precio cobrado: al cambiar de plan en el portal, los metadatos conservan el antiguo.
+    const price = item?.price?.id;
+    const plan = price && price === process.env.STRIPE_PRICE_VIP ? "vip"
+      : price && price === process.env.STRIPE_PRICE_PREMIUM ? "premium"
+      : sub.metadata?.plan === "vip" ? "vip" : "premium";
     const periodEnd = item?.current_period_end ?? (sub as unknown as { current_period_end?: number }).current_period_end;
     await db.from("subscriptions").upsert({
       user_id: userId, stripe_customer_id: customer, stripe_subscription_id: sub.id, plan, status: sub.status,

@@ -19,7 +19,11 @@ export default async function Page() {
   const summary = sum as AccountSummary;
   // nombres de las personas que TÚ has bloqueado (solo nombre, consulta del servidor)
   const ids = (blocks ?? []).map((b) => b.blocked_id);
-  const names = ids.length ? (await createAdminClient().from("profiles").select("id, display_name").in("id", ids)).data ?? [] : [];
+  let names: { id: string; display_name: string }[] = [];
+  if (ids.length) {
+    try { names = (await createAdminClient().from("profiles").select("id, display_name").in("id", ids)).data ?? []; }
+    catch (e) { console.error("ajustes:", (e as Error).message); } // sin clave de servidor se muestra «Usuario»
+  }
   const sub = summary?.subscription;
   return (
     <div className="mx-auto max-w-2xl space-y-6">

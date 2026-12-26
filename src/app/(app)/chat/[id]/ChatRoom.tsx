@@ -74,6 +74,7 @@ export function ChatRoom({ me, conv, otherPhoto, initial }: { me: string; conv: 
   useEffect(() => {
     if (live) return;
     const t = setInterval(async () => {
+      if (document.hidden) return;
       const { data } = await supabase.from("messages").select("*").eq("conversation_id", conv.conversation_id).order("created_at", { ascending: false }).limit(50);
       const list = (data ?? []) as Message[];
       merge(list);

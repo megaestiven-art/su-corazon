@@ -48,7 +48,9 @@ export function AccountProvider({ me, initial, children }: { me: string; initial
       })
       .subscribe();
     // respaldo si el tiempo real no está disponible + marca de actividad (indicador "en línea")
-    supabase.rpc("touch_activity");
+    // (la petición solo se envía al usar .then: sin él, supabase-js no llega a llamar al servidor)
+    const touch = () => { if (!document.hidden) supabase.rpc("touch_activity").then(() => {}); };
+    touch();
     // entrada diaria: el servidor decide si corresponde (una vez al día) y suma el regalo de bienvenida la primera vez
     supabase.rpc("claim_daily_login").then(({ data }) => {
       if (!data) return;
@@ -59,9 +61,12 @@ export function AccountProvider({ me, initial, children }: { me: string; initial
     // otras partes de la app avisan cuando el servidor ha sumado rositas (p. ej. fotos de la galería)
     const onRoses = () => refresh();
     window.addEventListener("rositas:changed", onRoses);
-    const t1 = setInterval(refresh, 30_000);
-    const t2 = setInterval(() => supabase.rpc("touch_activity"), 120_000);
-    return () => { supabase.removeChannel(ch); clearInterval(t1); clearInterval(t2); window.removeEventListener("rositas:changed", onRoses); };
+    const t1 = setInterval(() => { if (!document.hidden) refresh(); }, 30_000);
+    const t2 = setInterval(touch, 120_000);
+    // con la pestaña oculta no se consulta nada; al volver se actualiza
+    const onVisible = () => { if (!document.hidden) { touch(); refresh(); } };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { supabase.removeChannel(ch); clearInterval(t1); clearInterval(t2); document.removeEventListener("visibilitychange", onVisible); window.removeEventListener("rositas:changed", onRoses); };
   }, [supabase, me, refresh, toast, celebrate]);
 
   return (

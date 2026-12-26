@@ -21,7 +21,8 @@ export function AccountForms({ email }: { email: string }) {
   }
   async function changePw(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const cur = f.get("current") as string, p = f.get("password") as string;
     if (p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p)) return setM2({ kind: "error", text: "Mínimo 8 caracteres con letras y números" });
     if (p !== f.get("password2")) return setM2({ kind: "error", text: "Las contraseñas no coinciden" });
@@ -29,7 +30,7 @@ export function AccountForms({ email }: { email: string }) {
     if (re.error) return setM2({ kind: "error", text: "La contraseña actual no es correcta" });
     const { error } = await supabase.auth.updateUser({ password: p });
     setM2(error ? { kind: "error", text: "No se pudo cambiar la contraseña" } : { kind: "ok", text: "Contraseña actualizada" });
-    if (!error) e.currentTarget.reset();
+    if (!error) form.reset();
   }
   return (
     <section className="card space-y-6 p-6">
