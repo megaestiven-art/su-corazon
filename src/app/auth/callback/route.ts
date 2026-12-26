@@ -9,6 +9,7 @@ export async function GET(request: NextRequest) {
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
+  const oauth = url.searchParams.get("via") === "oauth"; // Facebook o Apple
   let next = safePath(url.searchParams.get("next"));
 
   const supabase = await createClient();
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
   // Confirmación de alta con contraseña ("/bienvenida" = correos enviados antes de este cambio).
   // Si llega "code", Supabase ya ha confirmado el correo. No se canjea por una sesión porque eso solo
   // funciona en el navegador del registro, y el correo suele abrirse en otro dispositivo.
-  if (next === "/login" || next === "/bienvenida") {
+  if (!oauth && (next === "/login" || next === "/bienvenida")) {
     let confirmed = Boolean(code) && !url.searchParams.has("error");
     if (!confirmed && tokenHash && type) {
       confirmed = !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;
@@ -29,10 +30,10 @@ export async function GET(request: NextRequest) {
   if (code) ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
   else if (tokenHash && type) ok = !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;
 
-  if (ok && next === "/inicio") {
+  if (ok && !oauth && next === "/inicio") {
     // quien entra con enlace o código por primera vez puede guardar una contraseña para la próxima vez
     const { data } = await supabase.auth.getUser();
     if (data.user && !data.user.user_metadata?.has_password) next = "/restablecer?primera=1";
   }
-  return NextResponse.redirect(new URL(ok ? next : "/login?error=enlace", url.origin));
+  return NextResponse.redirect(new URL(ok ? next : oauth ? "/login?error=proveedor" : "/login?error=enlace", url.origin));
 }

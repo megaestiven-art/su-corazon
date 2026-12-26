@@ -14,10 +14,19 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "telefono", label: "Teléfono" },
 ];
 
-export function AuthPanel({ initial, next = "/inicio", linkError = false, confirmed = false, providers }: { initial: Tab; next?: string; linkError?: boolean; confirmed?: boolean; providers: Providers }) {
+export function AuthPanel({ initial, next = "/inicio", linkError = false, providerError = false, confirmed = false, providers }: { initial: Tab; next?: string; linkError?: boolean; providerError?: boolean; confirmed?: boolean; providers: Providers }) {
   const [tab, setTab] = useState<Tab>(initial);
+  const top = useRef<HTMLDivElement>(null);
+  // el botón de teléfono está debajo del formulario: hay que llevar la vista hasta él
+  function openPhone() {
+    setTab("telefono");
+    requestAnimationFrame(() => {
+      top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("phone")?.focus({ preventScroll: true });
+    });
+  }
   return (
-    <div className="card p-5 sm:p-7">
+    <div ref={top} className="card scroll-mt-4 p-5 sm:p-7">
       <div role="tablist" aria-label="Opciones de acceso" className="mb-6 grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-black/30 p-1">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
@@ -28,12 +37,13 @@ export function AuthPanel({ initial, next = "/inicio", linkError = false, confir
       </div>
       {confirmed && tab === "entrar" && <div className="mb-4"><Alert kind="ok">Correo confirmado. Ya puedes iniciar sesión.</Alert></div>}
       {linkError && <div className="mb-4"><Alert>El enlace no es válido o ha caducado. Pide un código nuevo.</Alert></div>}
+      {providerError && <div className="mb-4"><Alert>No se ha completado el acceso con ese servicio. Inténtalo de nuevo o entra con tu correo.</Alert></div>}
       <div key={tab} className="fade-in">
         {tab === "entrar" && <LoginTab next={next} />}
         {tab === "registro" && <RegisterTab />}
         {tab === "telefono" && <PhoneTab enabled={providers.phone} />}
       </div>
-      <Social providers={providers} onPhone={() => setTab("telefono")} next={next} />
+      <Social providers={providers} onPhone={openPhone} next={next} />
     </div>
   );
 }
@@ -206,35 +216,60 @@ function CodeInput() {
 }
 
 /* ---------------- Facebook, Apple (iCloud) y teléfono ---------------- */
+type ProviderId = keyof Providers;
+const SOCIAL: { id: ProviderId; name: string; label: string; look: string; icon: React.ReactNode }[] = [
+  { id: "facebook", name: "Facebook", label: "Continuar con Facebook", look: "border-[#1877f2]/50 bg-[#1877f2]/15",
+    icon: <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#4b9bff]" fill="currentColor" aria-hidden><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z" /></svg> },
+  { id: "apple", name: "Apple", label: "Continuar con Apple (iCloud)", look: "",
+    icon: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.5-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z" /></svg> },
+  { id: "phone", name: "tu teléfono", label: "Continuar con mi teléfono", look: "border-cyan-300/40 bg-cyan-300/10",
+    icon: <svg viewBox="0 0 24 24" className="h-5 w-5 text-cyan-300" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M11 18h2" /></svg> },
+];
+
 function Social({ providers, onPhone, next }: { providers: Providers; onPhone: () => void; next: string }) {
   const [err, setErr] = useState("");
-  async function oauth(provider: "facebook" | "apple") {
+  const [busy, setBusy] = useState<ProviderId | null>(null);
+  // al volver atrás desde Facebook o Apple el navegador recupera la página: se quita el «Conectando…»
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => { if (e.persisted) setBusy(null); };
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  async function handleProviderLogin(id: ProviderId) {
     setErr("");
-    const { error } = await createClient().auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-    });
-    if (error) setErr("No hemos podido conectar. Inténtalo de nuevo.");
+    if (id === "phone") return onPhone();
+    setBusy(id);
+    // /bienvenida y /login están reservadas en el callback para los correos de confirmación
+    const dest = next === "/bienvenida" || next === "/login" ? "/inicio" : next;
+    try {
+      // Supabase genera y comprueba «state», «nonce» y PKCE; aquí no hay ninguna clave secreta.
+      const { error } = await createClient().auth.signInWithOAuth({
+        provider: id,
+        options: { redirectTo: `${location.origin}/auth/callback?via=oauth&next=${encodeURIComponent(dest)}` },
+      });
+      if (error) throw error;
+    } catch {
+      setBusy(null);
+      setErr(`No hemos podido conectar con ${SOCIAL.find((x) => x.id === id)!.name}. Inténtalo de nuevo.`);
+    }
   }
-  const soon = <span className="ml-auto rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-ink/60">Próximamente</span>;
+
   return (
     <div className="mt-6">
       <div className="mb-3 flex items-center gap-3 text-xs text-ink/45"><span className="h-px flex-1 bg-white/10" />o continúa con<span className="h-px flex-1 bg-white/10" /></div>
       {err && <div className="mb-3"><Alert>{err}</Alert></div>}
       <div className="grid gap-2.5">
-        <button type="button" disabled={!providers.facebook} onClick={() => oauth("facebook")} className="btn btn-ghost justify-start !rounded-2xl border-[#1877f2]/50 bg-[#1877f2]/15 disabled:opacity-60">
-          <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#4b9bff]" fill="currentColor" aria-hidden><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z" /></svg>
-          Continuar con Facebook{!providers.facebook && soon}
-        </button>
-        <button type="button" disabled={!providers.apple} onClick={() => oauth("apple")} className="btn btn-ghost justify-start !rounded-2xl disabled:opacity-60">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.5-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z" /></svg>
-          Continuar con Apple (iCloud){!providers.apple && soon}
-        </button>
-        <button type="button" onClick={onPhone} className="btn btn-ghost justify-start !rounded-2xl border-cyan-300/40 bg-cyan-300/10">
-          <svg viewBox="0 0 24 24" className="h-5 w-5 text-cyan-300" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M11 18h2" /></svg>
-          Continuar con mi teléfono{!providers.phone && soon}
-        </button>
+        {SOCIAL.map(({ id, label, look, icon }) => (
+          <button key={id} type="button" disabled={!providers[id] || busy !== null} aria-busy={busy === id} onClick={() => handleProviderLogin(id)}
+            className={`btn btn-ghost justify-start !rounded-2xl !px-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:opacity-60 ${look}`}>
+            <span className="grid h-5 w-5 flex-none place-items-center">{busy === id ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-cyan-300" /> : icon}</span>
+            {busy === id ? "Conectando…" : label}
+            {!providers[id] && <span className="ml-auto flex-none rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-ink/60">Próximamente</span>}
+          </button>
+        ))}
       </div>
+      {Object.values(providers).some(Boolean) && <p className="mt-3 text-center text-xs text-ink/60">Al continuar confirmas que tienes 18 años o más y aceptas los <Link href="/legal/terminos" className="text-cyan-300 underline">términos</Link> y la <Link href="/legal/privacidad" className="text-cyan-300 underline">política de privacidad</Link>.</p>}
     </div>
   );
 }
