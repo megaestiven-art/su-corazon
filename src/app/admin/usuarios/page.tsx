@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/photos";
 
 type Row = { id: string; email: string; display_name: string; city: string; created_at: string; last_active_at: string; is_suspended: boolean; is_demo: boolean; photo_verified: boolean; plan: string; open_reports: number; likes_last_hour: number; bio_has_contact: boolean; times_blocked: number };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; flagged?: string }> }) {
+  await requireAdmin(); // el layout no basta: Next genera página y layout por separado
   const { q = "", flagged } = await searchParams;
   const { data } = await createAdminClient().rpc("admin_search_users", { q: q.trim(), only_flagged: flagged === "1", lim: 100 });
   const rows = (data ?? []) as Row[];

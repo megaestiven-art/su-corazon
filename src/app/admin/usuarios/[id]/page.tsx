@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/supabase/server";
 import { signPaths } from "@/lib/photos";
 import { ageFrom, reportReasons } from "@/config/site";
 import { deleteUser, setPhotoVerified, suspendUser, unsuspendUser } from "../../actions";
 import type { Profile } from "@/lib/types";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin(); // el layout no basta: Next genera página y layout por separado
   const { id } = await params;
   const db = createAdminClient();
   const { data: p } = await db.from("profiles").select("*").eq("id", id).maybeSingle<Profile>();

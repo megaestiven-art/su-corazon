@@ -1,8 +1,10 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/supabase/server";
 import { signPaths } from "@/lib/photos";
 import { reviewVerification } from "../actions";
 
 export default async function Page() {
+  await requireAdmin(); // el layout no basta: Next genera página y layout por separado
   const db = createAdminClient();
   const { data } = await db.from("verification_requests").select("id, user_id, selfie_path, gesture, created_at, profiles(display_name, main_photo_path)").eq("status", "pending").order("created_at");
   const reqs = (data ?? []) as unknown as { id: string; user_id: string; selfie_path: string; gesture: string; created_at: string; profiles: { display_name: string; main_photo_path: string | null } }[];

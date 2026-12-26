@@ -5,18 +5,13 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { clientIp, loginBlockedFor, recordLogin } from "@/lib/rate-limit";
 import { cities } from "@/config/site";
+import { publicOrigin, safePath } from "@/lib/site-url";
 
 export type FormState = { error?: string; ok?: string; fields?: Record<string, string> } | undefined;
 
-/** Dirección pública de la web para los enlaces de los correos. localhost solo se usa en desarrollo. */
 async function origin() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
-  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(configured ?? "");
-  // En Vercel nunca se acepta localhost, aunque la variable se haya copiado de .env.example.
-  if (configured && !(process.env.VERCEL && isLocal)) return configured;
-  if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   const h = await headers();
-  return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+  return publicOrigin(`${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`);
 }
 
 function isAdult(date: string) {
@@ -126,7 +121,7 @@ export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
     if (/not confirmed/i.test(error.message)) return { error: "Confirma tu correo antes de entrar. Revisa tu bandeja de entrada.", fields: { email } };
     return { error: "Correo/teléfono o contraseña incorrectos", fields: { email } };
   }
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/inicio");
+  redirect(safePath(next));
 }
 
 export async function requestReset(_: FormState, fd: FormData): Promise<FormState> {

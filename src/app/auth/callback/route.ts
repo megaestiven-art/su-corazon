@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { safePath } from "@/lib/site-url";
 
 // Destino de los enlaces de correo (confirmación de alta, recuperación de contraseña, cambio de correo).
 export async function GET(request: NextRequest) {
@@ -8,8 +9,7 @@ export async function GET(request: NextRequest) {
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
-  let next = url.searchParams.get("next") ?? "/inicio";
-  if (!next.startsWith("/") || next.startsWith("//")) next = "/inicio";
+  let next = safePath(url.searchParams.get("next"));
 
   const supabase = await createClient();
 

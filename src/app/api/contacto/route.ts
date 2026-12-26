@@ -9,7 +9,11 @@ const schema = z.object({
 export async function POST(req: NextRequest) {
   const p = schema.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: "Revisa los campos del formulario" }, { status: 400 });
-  const db = createAdminClient();
+  let db: ReturnType<typeof createAdminClient>;
+  try { db = createAdminClient(); } catch (e) {
+    console.error("contacto:", (e as Error).message);
+    return NextResponse.json({ error: "El formulario no está disponible ahora mismo. Inténtalo más tarde." }, { status: 503 });
+  }
   // límite anti-spam: 3 mensajes por correo y hora
   const { count } = await db.from("contact_messages").select("id", { count: "exact", head: true }).eq("email", p.data.email).gte("created_at", new Date(Date.now() - 3600_000).toISOString());
   if ((count ?? 0) >= 3) return NextResponse.json({ error: "Has enviado varios mensajes seguidos. Inténtalo más tarde." }, { status: 429 });

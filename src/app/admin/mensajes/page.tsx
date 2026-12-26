@@ -1,7 +1,9 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/supabase/server";
 import { markContactHandled } from "../actions";
 
 export default async function Page() {
+  await requireAdmin(); // el layout no basta: Next genera página y layout por separado
   const { data } = await createAdminClient().from("contact_messages").select("*").order("handled").order("created_at", { ascending: false }).limit(100);
   return (
     <div className="space-y-4">

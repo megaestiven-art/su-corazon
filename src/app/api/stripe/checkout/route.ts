@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe, priceIdFor, stripeConfigured, type PaidPlan } from "@/lib/stripe";
 import { getSettings } from "@/lib/settings";
 import { plans } from "@/config/site";
+import { publicOrigin } from "@/lib/site-url";
 
 // Crea una sesión de Stripe Checkout. NO activa nada: el plan solo cambia cuando
 // Stripe confirma el pago al webhook (/api/stripe/webhook), verificado con firma.
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
 
   const stripe = getStripe();
   const admin = createAdminClient();
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? req.nextUrl.origin;
+  const origin = publicOrigin(req.nextUrl.origin);
 
   // cliente de Stripe asociado al usuario (se crea una vez)
   let { data: cust } = await admin.from("stripe_customers").select("stripe_customer_id").eq("user_id", u.user.id).maybeSingle();

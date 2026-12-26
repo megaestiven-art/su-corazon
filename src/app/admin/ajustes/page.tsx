@@ -1,8 +1,10 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/supabase/server";
 import { getSettings } from "@/lib/settings";
 import { saveSettings } from "../actions";
 
 export default async function Page() {
+  await requireAdmin(); // el layout no basta: Next genera página y layout por separado
   const s = await getSettings(createAdminClient());
   const num = (name: string, label: string, v: number) => <div><label className="label" htmlFor={name}>{label}</label><input id={name} name={name} type="number" defaultValue={v} className="input" /></div>;
   return (

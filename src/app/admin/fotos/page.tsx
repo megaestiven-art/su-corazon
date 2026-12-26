@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/supabase/server";
 import { signPaths } from "@/lib/photos";
 import { moderatePhoto } from "../actions";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
+  await requireAdmin(); // el layout no basta: Next genera página y layout por separado
   const { ver = "pendientes" } = await searchParams;
   const db = createAdminClient();
   const q = db.from("profile_photos").select("id, path, status, user_id, created_at, profiles(display_name, is_demo)").order("created_at", { ascending: false }).limit(60);

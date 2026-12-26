@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/supabase/server";
 import { formatPrice } from "@/config/site";
 import { stripeConfigured } from "@/lib/stripe";
 
 export default async function Page() {
+  await requireAdmin(); // el layout no basta: Next genera página y layout por separado
   const db = createAdminClient();
   const [{ data: subs }, { data: pays }] = await Promise.all([
     db.from("subscriptions").select("user_id, plan, status, current_period_end, cancel_at_period_end, stripe_subscription_id, profiles(display_name)").order("updated_at", { ascending: false }).limit(100),

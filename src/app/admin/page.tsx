@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/supabase/server";
 import { formatPrice } from "@/config/site";
 
 type Stats = Record<string, number> & { signups_14d: { day: string; n: number }[] };
 
 export default async function Page() {
+  await requireAdmin(); // el layout no basta: Next genera página y layout por separado
   const { data } = await createAdminClient().rpc("admin_stats");
   const s = data as Stats;
   const max = Math.max(1, ...s.signups_14d.map((d) => d.n));

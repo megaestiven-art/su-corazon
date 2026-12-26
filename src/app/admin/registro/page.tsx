@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/supabase/server";
 
 export default async function Page() {
+  await requireAdmin(); // el layout no basta: Next genera página y layout por separado
   const db = createAdminClient();
   const { data } = await db.from("admin_audit_log").select("*").order("created_at", { ascending: false }).limit(200);
   const ids = [...new Set((data ?? []).map((l) => l.admin_id).filter(Boolean))] as string[];
